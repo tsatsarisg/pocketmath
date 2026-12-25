@@ -3,9 +3,11 @@
 A static Next.js site on GitHub Pages at https://tsatsarisg.github.io/pocketmath/. See `README.md` for the structure and commands.
 
 - Keep calculations in pure functions, apart from the React hooks. Tax rules live only in `src/lib/tax`; update `docs/tax-formulas.md` with them.
+- Amounts and rates set by law live only in `src/lib/tax/constants.ts`. Texts take them as values, such as `{{rate}}`.
 - Import Zod from `src/lib/tax/zod.ts`, which turns off `eval` for the security policy.
 - Glass is only for what floats: the header, the phone tab bar and the lens. Content sits on solid cards.
-- Use native form controls. Add every text in Greek and English, and every page under both `app/(el)` and `app/(en)/en`, `shared/pages.ts` and `public/sitemap.xml`.
+- Use native form controls. Add every text in Greek and English, and every page under both `app/(el)` and `app/(en)/en`, and `shared/pages.ts`, which the sitemap is made from.
+- Write TypeScript only, also for scripts. Node runs them directly, so imports there need the `.ts` ending.
 - Run `pnpm check` and `pnpm test:e2e` before finishing. Keep dependencies pinned to exact versions.
 
 <!-- BEGIN:nextjs-agent-rules -->
