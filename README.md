@@ -33,7 +33,8 @@ Headless WebKit does not draw the glass blur, so check that in Safari or Chrome.
 - `scripts`: TypeScript that Node runs directly, for the build, the preview and the images
 
 For a new tax year, start with `src/lib/tax/constants.ts`: it holds every amount and rate set by law, and the
-texts take them from there. Then look for the old year in the texts, `shared/pages.ts` and the tests.
+texts take them from there. Then look for the old year in the texts, `shared/pages.ts` and the tests. The
+social image, `public/og-image.png`, also shows the year and is edited by hand.
 
 To add a work type, give it a folder with a hook that returns a `ModeView`, then list it in
 `features/calculator/mode.ts` and `calculator-page.tsx`.
