@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
+import { BASE_PATH } from './src/shared/site'
+
 const PORT = 4320
+const SITE = `http://localhost:${PORT}${BASE_PATH}/`
 const ci = process.env['CI'] !== undefined
 
 /** WebKit is Safari's engine. These sizes cover the devices the site is designed for first. */
@@ -17,9 +20,9 @@ export default defineConfig({
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? 'github' : 'list',
-  use: { baseURL: `http://localhost:${PORT}/pocketmath/`, trace: 'retain-on-failure' },
+  use: { baseURL: SITE, trace: 'retain-on-failure' },
   // Tests run against the built site, so run `pnpm build` first.
-  webServer: { command: 'pnpm preview', env: { PORT: String(PORT) }, url: `http://localhost:${PORT}/pocketmath/` },
+  webServer: { command: 'pnpm preview', env: { PORT: String(PORT) }, url: SITE, reuseExistingServer: !ci },
   projects: [
     { name: 'iPhone SE', use: apple(375, 667) },
     { name: 'iPhone', use: apple(402, 874) },

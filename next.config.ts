@@ -6,6 +6,7 @@ import { BASE_PATH } from './src/shared/site'
 const config: NextConfig = {
   output: 'export',
   basePath: BASE_PATH,
+  turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'] } } },
   // Greek and English have their own root layouts, so the 404 page needs a document of its own.
   experimental: { globalNotFound: true },
 }
