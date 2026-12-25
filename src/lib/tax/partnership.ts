@@ -1,30 +1,32 @@
 import {
+  CORPORATE_PREPAYMENT_RATE,
+  CORPORATE_PREPAYMENT_RATE_REDUCED,
   CORPORATE_TAX_RATE,
   DIVIDEND_TAX_RATE,
-  getCorporatePrepaymentRate,
   HEAD_OFFICE_LEVIES,
-  roundMoney,
-} from './corporate'
+  PARTNERSHIP_ANNUAL_GEMI_FEE,
+} from './constants'
 import { getMonthlyEfka } from './efka'
+import { roundMoney } from './money'
+import { AmountSchema } from './schemas'
 import { z } from './zod'
 
 export const PARTNERSHIP_BOOKKEEPING = ['singleEntry', 'doubleEntry'] as const
 export type PartnershipBookkeeping = (typeof PARTNERSHIP_BOOKKEEPING)[number]
 
-const ANNUAL_GEMI_FEE = 80
 export const DEFAULT_PARTNER_MONTHLY_EFKA = getMonthlyEfka('1st')
 export const DEFAULT_PARTNER_PROFIT_SHARE = 99
 
-export const PartnershipInputSchema = z.object({
-  annualRevenue: z.number().min(0),
-  annualExpenses: z.number().min(0).default(0),
+const PartnershipInputSchema = z.object({
+  annualRevenue: AmountSchema,
+  annualExpenses: AmountSchema.default(0),
   bookkeeping: z.enum(PARTNERSHIP_BOOKKEEPING).default('singleEntry'),
   partnerShare: z.number().gt(0).lt(100).default(DEFAULT_PARTNER_PROFIT_SHARE),
-  monthlyPartnerEfka: z.number().min(0).default(DEFAULT_PARTNER_MONTHLY_EFKA),
-  monthlyOtherPartnerEfka: z.number().min(0).default(DEFAULT_PARTNER_MONTHLY_EFKA),
+  monthlyPartnerEfka: AmountSchema.default(DEFAULT_PARTNER_MONTHLY_EFKA),
+  monthlyOtherPartnerEfka: AmountSchema.default(DEFAULT_PARTNER_MONTHLY_EFKA),
   headOfficeLevy: z.literal(HEAD_OFFICE_LEVIES).default(0),
   reducedPrepayment: z.boolean().default(false),
-  distributionPercent: z.number().min(0).max(100).default(100),
+  distributionPercent: AmountSchema.max(100).default(100),
 })
 
 export type PartnershipInput = z.input<typeof PartnershipInputSchema>
@@ -43,7 +45,7 @@ export function calculatePartnership(input: PartnershipInput) {
     distributionPercent,
   } = PartnershipInputSchema.parse(input)
 
-  const annualGemiFee = ANNUAL_GEMI_FEE
+  const annualGemiFee = PARTNERSHIP_ANNUAL_GEMI_FEE
   const annualPartnerEfka = roundMoney(monthlyPartnerEfka * 12)
   const annualOtherPartnerEfka = roundMoney(monthlyOtherPartnerEfka * 12)
   const annualEfka = roundMoney(annualPartnerEfka + annualOtherPartnerEfka)
@@ -65,7 +67,7 @@ export function calculatePartnership(input: PartnershipInput) {
   const totalTaxesAnnual = roundMoney(
     corporateTax + partnerDividendTax + otherPartnerDividendTax + headOfficeLevy + annualEfka,
   )
-  const prepaymentRate = getCorporatePrepaymentRate(reducedPrepayment)
+  const prepaymentRate = reducedPrepayment ? CORPORATE_PREPAYMENT_RATE_REDUCED : CORPORATE_PREPAYMENT_RATE
   const prepayment = roundMoney(corporateTax * prepaymentRate)
 
   return {

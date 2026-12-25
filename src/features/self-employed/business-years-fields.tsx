@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next'
 
-import type { EfkaCategoryId } from '@/lib/tax/types'
-import { eligibleEfka } from '@/shared/fields/efka-field'
+import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { NumberField } from '@/shared/fields/number-field'
 import { Hint } from '@/shared/ui/hint'
 import type { SetFields } from '@/shared/use-fields'
 
-import { needsMinimumIncome } from './self-employed'
+import { eligibleEfka, needsMinimumIncome } from './self-employed'
 
 interface BusinessYearsFieldsValue {
   years: string
@@ -26,9 +25,7 @@ export function YearsField({ fields, set }: BusinessYearsFieldsProps) {
       field="years"
       label={t('inputs.yearsInBusiness')}
       value={fields.years}
-      onChange={(years) => {
-        set({ years, efka: eligibleEfka(fields.efka, years) })
-      }}
+      onChange={(years) => set({ years, efka: eligibleEfka(fields.efka, years) })}
     />
   )
 }
@@ -44,9 +41,7 @@ export function MinimumIncomeField({ fields, set }: BusinessYearsFieldsProps) {
         field="amount"
         label={t('inputs.minimumIncome')}
         value={fields.minimumIncome}
-        onChange={(minimumIncome) => {
-          set({ minimumIncome })
-        }}
+        onChange={(minimumIncome) => set({ minimumIncome })}
       />
       <Hint>{t('inputs.minimumHelp')}</Hint>
       <a

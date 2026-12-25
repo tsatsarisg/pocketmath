@@ -13,27 +13,16 @@ export function EmployeeInputs({ fields, set }: { fields: EmployeeFields; set: S
         field="monthly"
         label={t('inputs.grossMonthly')}
         value={fields.monthly}
-        onChange={(monthly) => {
-          set({ monthly })
-        }}
+        onChange={(monthly) => set({ monthly })}
         placeholder="2000"
       />
       <NumberField
         field="children"
         label={t('inputs.children')}
         value={fields.children}
-        onChange={(children) => {
-          set({ children })
-        }}
+        onChange={(children) => set({ children })}
       />
-      <NumberField
-        field="age"
-        label={t('inputs.age')}
-        value={fields.age}
-        onChange={(age) => {
-          set({ age })
-        }}
-      />
+      <NumberField field="age" label={t('inputs.age')} value={fields.age} onChange={(age) => set({ age })} />
     </div>
   )
 }

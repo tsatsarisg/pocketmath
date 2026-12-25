@@ -23,60 +23,34 @@ export function SelfEmployedInputs({ fields, set }: SelfEmployedInputsProps) {
           field="monthly"
           label={t('inputs.revenue')}
           value={fields.monthly}
-          onChange={(monthly) => {
-            set({ monthly })
-          }}
+          onChange={(monthly) => set({ monthly })}
           placeholder="2000"
         />
         <NumberField
           field="expenses"
           label={t('inputs.expenses')}
           value={fields.expenses}
-          onChange={(expenses) => {
-            set({ expenses })
-          }}
+          onChange={(expenses) => set({ expenses })}
         />
         <YearsField fields={fields} set={set} />
-        <NumberField
-          field="age"
-          label={t('inputs.age')}
-          value={fields.age}
-          onChange={(age) => {
-            set({ age })
-          }}
-        />
+        <NumberField field="age" label={t('inputs.age')} value={fields.age} onChange={(age) => set({ age })} />
         <NumberField
           field="children"
           label={t('inputs.children')}
           value={fields.children}
-          onChange={(children) => {
-            set({ children })
-          }}
+          onChange={(children) => set({ children })}
         />
-        <EfkaField
-          value={fields.efka}
-          onChange={(efka) => {
-            set({ efka })
-          }}
-          years={fields.years}
-        />
+        <EfkaField value={fields.efka} onChange={(efka) => set({ efka })} years={fields.years} />
         <MinimumIncomeField fields={fields} set={set} />
         <NumberField
           field="amount"
           label={t('inputs.additionalInsurance')}
           value={fields.additionalInsurance}
-          onChange={(additionalInsurance) => {
-            set({ additionalInsurance })
-          }}
+          onChange={(additionalInsurance) => set({ additionalInsurance })}
         />
       </div>
       <Hint>{t('efka.additionalHelp')}</Hint>
-      <CheckField
-        checked={fields.firstDeclaration}
-        onChange={(firstDeclaration) => {
-          set({ firstDeclaration })
-        }}
-      >
+      <CheckField checked={fields.firstDeclaration} onChange={(firstDeclaration) => set({ firstDeclaration })}>
         {t('inputs.firstDeclaration')}
       </CheckField>
       <Hint>{t('inputs.businessScope')}</Hint>

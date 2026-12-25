@@ -5,7 +5,12 @@ const euros = new Intl.NumberFormat('el-GR', {
   maximumFractionDigits: 0,
   signDisplay: 'negative',
 })
+const eurosAndCents = new Intl.NumberFormat('el-GR', { style: 'currency', currency: 'EUR' })
 const percent = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 1 })
+const rate = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 2 })
 
 export const formatMoney = (amount: number) => euros.format(amount)
-export const formatPercent = (rate: number) => percent.format(rate)
+export const formatMoneyWithCents = (amount: number) => eurosAndCents.format(amount)
+export const formatPercent = (share: number) => percent.format(share)
+/** A rate set by law, such as 13,37%, without rounding it. */
+export const formatRate = (value: number) => rate.format(value)

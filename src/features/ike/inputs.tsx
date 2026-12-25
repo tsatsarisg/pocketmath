@@ -18,54 +18,34 @@ export function IkeInputs({ fields, set }: { fields: IkeFields; set: SetFields<I
           field="monthly"
           label={t('inputs.revenue')}
           value={fields.monthly}
-          onChange={(monthly) => {
-            set({ monthly })
-          }}
+          onChange={(monthly) => set({ monthly })}
           placeholder="2000"
         />
         <NumberField
           field="expenses"
           label={t('ike.expenses')}
           value={fields.expenses}
-          onChange={(expenses) => {
-            set({ expenses })
-          }}
+          onChange={(expenses) => set({ expenses })}
         />
-        <HeadOfficeLevyField
-          value={fields.levy}
-          onChange={(levy) => {
-            set({ levy })
-          }}
-        />
+        <HeadOfficeLevyField value={fields.levy} onChange={(levy) => set({ levy })} />
         <NumberField
           field="percentage"
           label={t('ike.distribution')}
           value={fields.distribution}
-          onChange={(distribution) => {
-            set({ distribution })
-          }}
+          onChange={(distribution) => set({ distribution })}
         />
-        <EfkaField
-          value={fields.efka}
-          onChange={(efka) => {
-            set({ efka })
-          }}
-        />
+        <EfkaField value={fields.efka} onChange={(efka) => set({ efka })} />
         <NumberField
           field="amount"
           label={t('inputs.additionalInsurance')}
           value={fields.additionalInsurance}
-          onChange={(additionalInsurance) => {
-            set({ additionalInsurance })
-          }}
+          onChange={(additionalInsurance) => set({ additionalInsurance })}
         />
       </div>
       <Hint>{t('ike.efkaHelp')}</Hint>
       <ReducedPrepaymentField
         checked={fields.reducedPrepayment}
-        onChange={(reducedPrepayment) => {
-          set({ reducedPrepayment })
-        }}
+        onChange={(reducedPrepayment) => set({ reducedPrepayment })}
       />
       <Hint>{t('ike.transition')}</Hint>
     </div>

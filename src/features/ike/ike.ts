@@ -1,6 +1,6 @@
-import type { HeadOfficeLevy } from '@/lib/tax/corporate'
+import type { HeadOfficeLevy } from '@/lib/tax/constants'
 import { calculateIke } from '@/lib/tax/ike'
-import type { EfkaCategoryId } from '@/lib/tax/types'
+import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { parseFields } from '@/shared/parse'
 
 export interface IkeFields {

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import type { ModeView } from '@/features/calculator/mode'
+import { isBlank } from '@/shared/parse'
 import { useFields } from '@/shared/use-fields'
 
 import { partnershipRows } from './breakdown'
@@ -13,7 +14,7 @@ export function usePartnership(): ModeView {
   const estimate = estimatePartnership(fields)
   return {
     inputs: <PartnershipInputs fields={fields} set={set} />,
-    hasInput: fields.monthly !== '',
+    hasInput: !isBlank(fields.monthly),
     result: estimate && {
       gross: estimate.annualRevenue,
       taxes: estimate.totalTaxesAnnual,

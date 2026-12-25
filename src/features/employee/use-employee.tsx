@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import type { ModeView } from '@/features/calculator/mode'
+import { SALARY_MONTHS } from '@/lib/tax/constants'
+import { isBlank } from '@/shared/parse'
 import { useFields } from '@/shared/use-fields'
 
 import { employeeRows } from './breakdown'
@@ -13,13 +15,13 @@ export function useEmployee(): ModeView {
   const estimate = estimateEmployee(fields)
   return {
     inputs: <EmployeeInputs fields={fields} set={set} />,
-    hasInput: fields.monthly !== '',
+    hasInput: !isBlank(fields.monthly),
     result: estimate && {
       gross: estimate.annualGross,
-      taxes: estimate.annualTax + estimate.annualEmployeeSS,
+      taxes: estimate.totalTaxesAnnual,
       net: estimate.annualNet,
       labels: { gross: t('results.gross'), taxes: t('results.taxAndContributions'), net: t('results.net') },
-      payments: 14,
+      payments: SALARY_MONTHS,
       rows: (period) => employeeRows(t, estimate, period),
     },
   }

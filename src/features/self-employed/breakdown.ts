@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next'
 
-import type { SelfEmployedResult } from '@/lib/tax/types'
-import { formatPercent } from '@/shared/format'
+import { NEW_BUSINESS_MAX_REVENUE } from '@/lib/tax/constants'
+import type { SelfEmployedResult } from '@/lib/tax/self-employed'
+import { formatMoney, formatPercent, formatRate } from '@/shared/format'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
 
 export function selfEmployedRows(t: TFunction, result: SelfEmployedResult): (BreakdownRow | false)[] {
@@ -15,14 +16,14 @@ export function selfEmployedRows(t: TFunction, result: SelfEmployedResult): (Bre
     { label: t('breakdown.grossTax'), value: -result.grossTax },
     result.firstYearBenefit > 0 && {
       label: t('breakdown.selfEmployed.firstYearBenefit'),
-      sub: t('breakdown.selfEmployed.firstYearBenefitSub'),
+      sub: t('breakdown.selfEmployed.firstYearBenefitSub', { limit: formatMoney(NEW_BUSINESS_MAX_REVENUE) }),
       value: result.firstYearBenefit,
       credit: true,
     },
     { label: t('breakdown.netTax'), value: -result.annualTax, strong: true },
     {
       label: t('breakdown.selfEmployed.prepayment'),
-      sub: `${formatPercent(result.prepaymentRate)} ${t('breakdown.selfEmployed.prepaymentSub')}`,
+      sub: `${formatRate(result.prepaymentRate)} ${t('breakdown.selfEmployed.prepaymentSub')}`,
       value: -result.prepayment,
     },
     {

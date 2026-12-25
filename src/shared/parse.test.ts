@@ -5,6 +5,10 @@ import { parseField, validateField, type NumericField } from './parse'
 describe('calculator field validation', () => {
   it.each<[string, NumericField]>([
     ['', 'age'],
+    [' ', 'monthly'],
+    ['0', 'profitShare'],
+    ['100', 'profitShare'],
+    ['100.01', 'percentage'],
     ['15', 'age'],
     ['121', 'age'],
     ['35.5', 'age'],

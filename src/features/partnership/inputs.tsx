@@ -19,9 +19,7 @@ export function PartnershipInputs({ fields, set }: { fields: PartnershipFields; 
           field="monthly"
           label={t('inputs.revenue')}
           value={fields.monthly}
-          onChange={(monthly) => {
-            set({ monthly })
-          }}
+          onChange={(monthly) => set({ monthly })}
           placeholder="2000"
         />
         <PartnershipSetupFields fields={fields} set={set} />
@@ -29,17 +27,13 @@ export function PartnershipInputs({ fields, set }: { fields: PartnershipFields; 
           field="percentage"
           label={t('ike.distribution')}
           value={fields.distribution}
-          onChange={(distribution) => {
-            set({ distribution })
-          }}
+          onChange={(distribution) => set({ distribution })}
         />
       </div>
       <Hint>{t('partnership.efkaHelp')}</Hint>
       <ReducedPrepaymentField
         checked={fields.reducedPrepayment}
-        onChange={(reducedPrepayment) => {
-          set({ reducedPrepayment })
-        }}
+        onChange={(reducedPrepayment) => set({ reducedPrepayment })}
       />
     </div>
   )

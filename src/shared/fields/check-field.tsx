@@ -14,9 +14,7 @@ export function CheckField({ checked, onChange, children }: CheckFieldProps) {
         type="checkbox"
         className="switch"
         checked={checked}
-        onChange={(event) => {
-          onChange(event.target.checked)
-        }}
+        onChange={(event) => onChange(event.target.checked)}
       />
     </label>
   )

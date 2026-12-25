@@ -1,5 +1,6 @@
-import { calculateSelfEmployed } from '@/lib/tax/self-employed'
-import type { EfkaCategoryId } from '@/lib/tax/types'
+import { isEfkaAvailable } from '@/lib/tax/efka'
+import type { EfkaCategoryId } from '@/lib/tax/schemas'
+import { calculateSelfEmployed, minimumIncomeApplies } from '@/lib/tax/self-employed'
 import { parseField, parseFields } from '@/shared/parse'
 
 export interface SelfEmployedFields {
@@ -26,11 +27,20 @@ export const SELF_EMPLOYED_FIELDS: SelfEmployedFields = {
   firstDeclaration: false,
 }
 
-/** The minimum taxable income applies after the third year. Until then, what the field holds does not matter. */
-export const needsMinimumIncome = (years: string) => (parseField(years, 'years') ?? 0) > 3
+export function needsMinimumIncome(years: string) {
+  const yearsInBusiness = parseField(years, 'years')
+  return yearsInBusiness !== null && minimumIncomeApplies(yearsInBusiness)
+}
 
+/** While no minimum applies, what the field holds does not matter. */
 export const applicableMinimumIncome = (minimumIncome: string, years: string) =>
   needsMinimumIncome(years) ? minimumIncome : '0'
+
+/** The chosen category, or the 1st when the business is too old for the special one. */
+export function eligibleEfka(category: EfkaCategoryId, years: string): EfkaCategoryId {
+  const yearsInBusiness = parseField(years, 'years')
+  return yearsInBusiness === null || isEfkaAvailable(category, yearsInBusiness) ? category : '1st'
+}
 
 export function estimateSelfEmployed(fields: SelfEmployedFields) {
   const numbers = parseFields({

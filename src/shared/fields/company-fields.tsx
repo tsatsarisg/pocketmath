@@ -1,7 +1,13 @@
 // Fields that both company types (IKE and E.E.) and the comparison ask for.
 import { useTranslation } from 'react-i18next'
 
-import { HEAD_OFFICE_LEVIES, type HeadOfficeLevy } from '@/lib/tax/corporate'
+import {
+  CORPORATE_PREPAYMENT_RATE,
+  CORPORATE_PREPAYMENT_RATE_REDUCED,
+  HEAD_OFFICE_LEVIES,
+  type HeadOfficeLevy,
+} from '@/lib/tax/constants'
+import { formatRate } from '@/shared/format'
 
 import { CheckField } from './check-field'
 import { SelectField } from './select-field'
@@ -34,8 +40,8 @@ export function ReducedPrepaymentField({ checked, onChange }: ReducedPrepaymentF
   const { t } = useTranslation()
   return (
     <CheckField checked={checked} onChange={onChange}>
-      {t('ike.reducedPrepayment')}
-      <span className="block text-muted">{t('ike.reducedHelp')}</span>
+      {t('ike.reducedPrepayment', { rate: formatRate(CORPORATE_PREPAYMENT_RATE_REDUCED) })}
+      <span className="block text-muted">{t('ike.reducedHelp', { rate: formatRate(CORPORATE_PREPAYMENT_RATE) })}</span>
     </CheckField>
   )
 }

@@ -23,14 +23,7 @@ export function SegmentedControl<Value extends string>({
     <div role="radiogroup" aria-label={label} className="segments lens-track" style={position}>
       {options.map((option) => (
         <label key={option.value} className="segment pressable">
-          <input
-            type="radio"
-            name={name}
-            checked={option.value === value}
-            onChange={() => {
-              onChange(option.value)
-            }}
-          />
+          <input type="radio" name={name} checked={option.value === value} onChange={() => onChange(option.value)} />
           {option.label}
         </label>
       ))}

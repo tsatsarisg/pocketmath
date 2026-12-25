@@ -1,19 +1,41 @@
-import { STANDARD_BRACKETS, getBracket2Rate, getBracket3Rate } from './constants'
-import type { CalculateTaxResult, TaxBracket } from './types'
+import {
+  getBracket2Rate,
+  getBracket3Rate,
+  STANDARD_BRACKETS,
+  type TaxBracket,
+  YOUTH_EXEMPT_MAX_AGE,
+  YOUTH_REDUCED_MAX_AGE,
+  YOUTH_REDUCED_RATE,
+} from './constants'
+import { roundMoney } from './money'
+
+interface TaxedBracket {
+  from: number
+  to: number
+  rate: number
+  taxable: number
+  tax: number
+}
+
+export interface CalculateTaxResult {
+  grossTax: number
+  effectiveRate: number
+  brackets: TaxedBracket[]
+}
 
 /** Article 15 scale, including family and youth rates, also applies to business profits. */
 function buildBrackets(children: number, age: number): TaxBracket[] {
   return STANDARD_BRACKETS.map((bracket, index) => {
     let rate = bracket.rate
-    if (index === 0 && (age <= 25 || children >= 4)) {
+    if (index === 0 && (age <= YOUTH_EXEMPT_MAX_AGE || children >= 4)) {
       rate = 0
     }
     if (index === 1) {
       rate = getBracket2Rate(children)
-      if (age <= 25) {
+      if (age <= YOUTH_EXEMPT_MAX_AGE) {
         rate = 0
-      } else if (age <= 30) {
-        rate = Math.min(rate, 0.09)
+      } else if (age <= YOUTH_REDUCED_MAX_AGE) {
+        rate = Math.min(rate, YOUTH_REDUCED_RATE)
       }
     }
     if (index === 2) {
@@ -29,40 +51,18 @@ export function calculateTax(income: number, children = 0, age = 35): CalculateT
     return { grossTax: 0, effectiveRate: 0, brackets: [] }
   }
 
-  const effectiveBrackets = buildBrackets(children, age)
-
-  let totalTax = 0
-  let prev = 0
-  const breakdown: CalculateTaxResult['brackets'] = []
-
-  for (const bracket of effectiveBrackets) {
-    const taxable = Math.min(income, bracket.limit) - prev
-    if (taxable <= 0) {
+  const brackets: TaxedBracket[] = []
+  let from = 0
+  for (const { limit, rate } of buildBrackets(children, age)) {
+    if (income <= from) {
       break
     }
-
-    const tax = Math.round(taxable * bracket.rate * 100) / 100
-    totalTax += tax
-
-    breakdown.push({
-      from: prev,
-      to: Math.min(income, bracket.limit),
-      rate: bracket.rate,
-      taxable,
-      tax,
-    })
-
-    prev = bracket.limit
-    if (income <= bracket.limit) {
-      break
-    }
+    const to = Math.min(income, limit)
+    const taxable = to - from
+    brackets.push({ from, to, rate, taxable, tax: roundMoney(taxable * rate) })
+    from = limit
   }
 
-  const grossTax = Math.round(totalTax * 100) / 100
-
-  return {
-    grossTax,
-    effectiveRate: income > 0 ? grossTax / income : 0,
-    brackets: breakdown,
-  }
+  const grossTax = roundMoney(brackets.reduce((sum, { tax }) => sum + tax, 0))
+  return { grossTax, effectiveRate: grossTax / income, brackets }
 }

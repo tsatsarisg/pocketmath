@@ -1,5 +1,5 @@
 import { calculateMplokaki } from '@/lib/tax/mplokaki'
-import type { EfkaCategoryId } from '@/lib/tax/types'
+import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { parseFields } from '@/shared/parse'
 
 export interface MplokakiFields {

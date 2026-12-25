@@ -1,4 +1,4 @@
-import type { HeadOfficeLevy } from '@/lib/tax/corporate'
+import type { HeadOfficeLevy } from '@/lib/tax/constants'
 import {
   calculatePartnership,
   DEFAULT_PARTNER_MONTHLY_EFKA,
