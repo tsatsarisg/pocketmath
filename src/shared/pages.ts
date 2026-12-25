@@ -4,7 +4,8 @@ import { type Language, LANGUAGES, localizedPath } from '@/i18n/address'
 
 import { SITE_URL } from './site'
 
-type PagePath = '/' | '/compare' | '/privacy'
+export const PAGE_PATHS = ['/', '/compare', '/privacy'] as const
+type PagePath = (typeof PAGE_PATHS)[number]
 
 const PAGES: Record<PagePath, Record<Language, { title: string; description: string }>> = {
   '/': {
@@ -58,10 +59,12 @@ export function pageText(path: string, language: Language) {
   return isPage(greek) ? PAGES[greek][language] : undefined
 }
 
+export const pageUrl = (path: PagePath, language: Language) => SITE_URL + localizedPath(path, language)
+
 /** The tags search engines and link previews read. Next.js does not merge nested tags, so each page gets them all. */
 export function pageMetadata(path: PagePath, language: Language): Metadata {
   const { title, description } = PAGES[path][language]
-  const urls = { el: SITE_URL + localizedPath(path, 'el'), en: SITE_URL + localizedPath(path, 'en') }
+  const urls = { el: pageUrl(path, 'el'), en: pageUrl(path, 'en') }
   return {
     title,
     description,
