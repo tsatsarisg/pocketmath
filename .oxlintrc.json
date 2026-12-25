@@ -32,9 +32,26 @@
     "import/no-cycle": "error",
     "import/no-self-import": "error",
     "no-param-reassign": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "zod",
+            "message": "Import it from src/lib/tax/zod.ts, which turns off `eval` for the security policy."
+          }
+        ]
+      }
+    ],
     "jsx-a11y/prefer-tag-over-role": "off"
   },
   "overrides": [
+    {
+      "files": ["src/lib/tax/zod.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
     {
       "files": ["**/*.{ts,tsx}"],
       "rules": {
@@ -42,7 +59,7 @@
         "typescript/ban-ts-comment": "error",
         "typescript/no-array-delete": "error",
         "typescript/no-base-to-string": "error",
-        "typescript/no-confusing-void-expression": "error",
+        "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
         "typescript/no-deprecated": "error",
         "typescript/no-duplicate-enum-values": "error",
         "typescript/no-duplicate-type-constituents": "error",

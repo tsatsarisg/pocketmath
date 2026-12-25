@@ -1,45 +1,69 @@
 import { calculateTax } from './calculate-tax'
-import { FIRST_YEAR_BRACKET_DISCOUNT, FIRST_YEAR_BENEFIT_MAX_YEARS, getPrepaymentRate } from './constants'
-import { getAnnualEfka } from './efka'
-import { SelfEmployedInputSchema, type SelfEmployedInput, type SelfEmployedResult } from './types'
+import {
+  MINIMUM_INCOME_EXEMPT_YEARS,
+  NEW_BUSINESS_DISCOUNT,
+  NEW_BUSINESS_MAX_REVENUE,
+  NEW_BUSINESS_MAX_YEARS,
+  PREPAYMENT_RATE_FIRST_YEAR,
+  PREPAYMENT_RATE_STANDARD,
+} from './constants'
+import { getAnnualEfka, isEfkaAvailable } from './efka'
+import { roundMoney } from './money'
+import { AgeSchema, AmountSchema, ChildrenSchema, EfkaCategoryIdSchema } from './schemas'
+import { z } from './zod'
+
+const SelfEmployedInputSchema = z.object({
+  annualRevenue: AmountSchema,
+  annualExpenses: AmountSchema.default(0),
+  efkaCategory: EfkaCategoryIdSchema.default('1st'),
+  additionalMonthlyInsurance: AmountSchema.default(0),
+  age: AgeSchema,
+  children: ChildrenSchema,
+  yearsInBusiness: z.number().int().min(1).default(4),
+  /** The final amount after exemptions and reductions. Required once `minimumIncomeApplies`. */
+  minimumTaxableIncome: AmountSchema.optional(),
+  firstIncomeDeclaration: z.boolean().default(false),
+})
+
+export type SelfEmployedInput = z.input<typeof SelfEmployedInputSchema>
+
+export const minimumIncomeApplies = (yearsInBusiness: number) => yearsInBusiness > MINIMUM_INCOME_EXEMPT_YEARS
 
 /** Full-year business estimate with the applicable minimum supplied after all adjustments. */
-export function calculateSelfEmployed(input: SelfEmployedInput): SelfEmployedResult {
+export function calculateSelfEmployed(input: SelfEmployedInput) {
   const {
     annualRevenue,
     annualExpenses,
     efkaCategory,
+    additionalMonthlyInsurance,
     age,
+    children,
     yearsInBusiness,
-    children = 0,
-    additionalMonthlyInsurance = 0,
-    firstIncomeDeclaration = false,
     minimumTaxableIncome: suppliedMinimum,
+    firstIncomeDeclaration,
   } = SelfEmployedInputSchema.parse(input)
-  const minimumTaxableIncome = yearsInBusiness <= 3 ? 0 : suppliedMinimum
+  const minimumTaxableIncome = minimumIncomeApplies(yearsInBusiness) ? suppliedMinimum : 0
   if (minimumTaxableIncome === undefined) {
     throw new Error('The applicable annual minimum taxable income is required after year three.')
   }
-  if (efkaCategory === 'special' && yearsInBusiness > 5) {
+  if (!isEfkaAvailable(efkaCategory, yearsInBusiness)) {
     throw new Error('The special EFKA category requires eligibility within the first five years.')
   }
-  const round = (amount: number) => Math.round(amount * 100) / 100
-  const annualEFKA = round(getAnnualEfka(efkaCategory) + additionalMonthlyInsurance * 12)
-  const actualProfit = round(annualRevenue - annualExpenses - annualEFKA)
+
+  const annualEFKA = roundMoney(getAnnualEfka(efkaCategory) + additionalMonthlyInsurance * 12)
+  const actualProfit = roundMoney(annualRevenue - annualExpenses - annualEFKA)
   const taxableIncome = Math.max(0, actualProfit, minimumTaxableIncome)
   const taxBreakdown = calculateTax(taxableIncome, children, age)
-  const grossTax = taxBreakdown.grossTax
+  const { grossTax } = taxBreakdown
   // Relief halves the actual first-bracket tax, so youth/family exemptions cannot be deducted twice.
-  const eligible = yearsInBusiness <= FIRST_YEAR_BENEFIT_MAX_YEARS && annualRevenue <= 10_000
-  const firstYearBenefit = eligible ? round((taxBreakdown.brackets[0]?.tax ?? 0) * FIRST_YEAR_BRACKET_DISCOUNT) : 0
-  const annualTax = round(Math.max(0, grossTax - firstYearBenefit))
-  const prepaymentRate = getPrepaymentRate(firstIncomeDeclaration)
-  const prepayment = round(annualTax * prepaymentRate)
-  const totalTaxWithPrepayment = round(annualTax + prepayment)
-  const annualNet = round(actualProfit - annualTax)
-  const monthlyNet = round(annualNet / 12)
-  const netAfterPrepayment = round(annualNet - prepayment)
-  const effectiveTaxRate = annualRevenue > 0 ? (annualTax + annualEFKA) / annualRevenue : 0
+  const isNewBusiness = yearsInBusiness <= NEW_BUSINESS_MAX_YEARS && annualRevenue <= NEW_BUSINESS_MAX_REVENUE
+  const firstYearBenefit = isNewBusiness ? roundMoney((taxBreakdown.brackets[0]?.tax ?? 0) * NEW_BUSINESS_DISCOUNT) : 0
+  const annualTax = roundMoney(grossTax - firstYearBenefit)
+  const totalTaxesAnnual = roundMoney(annualTax + annualEFKA)
+  const annualNet = roundMoney(actualProfit - annualTax)
+  const prepaymentRate = firstIncomeDeclaration ? PREPAYMENT_RATE_FIRST_YEAR : PREPAYMENT_RATE_STANDARD
+  const prepayment = roundMoney(annualTax * prepaymentRate)
+
   return {
     annualRevenue,
     annualExpenses,
@@ -50,13 +74,16 @@ export function calculateSelfEmployed(input: SelfEmployedInput): SelfEmployedRes
     grossTax,
     firstYearBenefit,
     annualTax,
+    totalTaxesAnnual,
     prepaymentRate,
     prepayment,
-    totalTaxWithPrepayment,
+    totalTaxWithPrepayment: roundMoney(annualTax + prepayment),
     annualNet,
-    monthlyNet,
-    netAfterPrepayment,
-    effectiveTaxRate,
+    monthlyNet: roundMoney(annualNet / 12),
+    netAfterPrepayment: roundMoney(annualNet - prepayment),
+    effectiveTaxRate: annualRevenue > 0 ? totalTaxesAnnual / annualRevenue : 0,
     taxBreakdown,
   }
 }
+
+export type SelfEmployedResult = ReturnType<typeof calculateSelfEmployed>

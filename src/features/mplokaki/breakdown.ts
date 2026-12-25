@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { MplokakiResult } from '@/lib/tax/types'
+import type { MplokakiResult } from '@/lib/tax/mplokaki'
 import { formatPercent } from '@/shared/format'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
 

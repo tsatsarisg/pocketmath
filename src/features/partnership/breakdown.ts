@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next'
 
+import { CORPORATE_TAX_RATE } from '@/lib/tax/constants'
 import type { PartnershipResult } from '@/lib/tax/partnership'
-import { formatPercent } from '@/shared/format'
+import { formatRate } from '@/shared/format'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
 
 export function partnershipRows(t: TFunction, result: PartnershipResult): (BreakdownRow | false)[] {
@@ -12,14 +13,14 @@ export function partnershipRows(t: TFunction, result: PartnershipResult): (Break
     { label: t('partnership.partnerEfkaCost'), value: -result.annualPartnerEfka },
     { label: t('partnership.otherPartnerEfkaCost'), value: -result.annualOtherPartnerEfka },
     { label: t('ike.taxableProfit'), value: result.taxableProfit },
-    { label: t('ike.corporateTax'), value: -result.corporateTax },
+    { label: t('ike.corporateTax', { rate: formatRate(CORPORATE_TAX_RATE) }), value: -result.corporateTax },
     { label: t('ike.levy'), value: -result.headOfficeLevy },
     { label: t('ike.profitAfterTax'), value: result.profitAfterTax },
     { label: t('partnership.retainedProfit'), value: result.retainedProfit },
     { label: t('partnership.distributedProfit'), value: result.distribution },
     { label: t('partnership.grossShare'), value: result.grossPartnerDistribution },
     {
-      label: t('partnership.dividendTax', { rate: formatPercent(result.dividendTaxRate) }),
+      label: t('partnership.dividendTax', { rate: formatRate(result.dividendTaxRate) }),
       value: -result.partnerDividendTax,
     },
     { label: t('partnership.otherPartnerNet'), value: result.otherPartnerNet },
@@ -29,7 +30,7 @@ export function partnershipRows(t: TFunction, result: PartnershipResult): (Break
       value: -result.partnerShortfall,
     },
     { label: t('ike.net'), value: result.annualNet, strong: true },
-    { label: t('ike.prepayment', { rate: formatPercent(result.prepaymentRate) }), value: -result.prepayment },
+    { label: t('ike.prepayment', { rate: formatRate(result.prepaymentRate) }), value: -result.prepayment },
     {
       label: t('partnership.companyBalance'),
       sub: t('ike.companyBalanceHelp'),

@@ -1,14 +1,13 @@
-import type { EfkaCategory, EfkaCategoryId, TaxBracket } from './types'
+// Every amount and rate set by law, for tax year 2026. A new tax year starts here.
+// The sources are in docs/tax-formulas.md.
+import type { EfkaCategoryId } from './schemas'
 
-// ---------------------------------------------------------------------------
-// Tax year
-// ---------------------------------------------------------------------------
+// --- Income tax (Article 15, Law 5246/2025) ---
 
-export const TAX_YEAR = 2026
-
-// ---------------------------------------------------------------------------
-// Standard 6-bracket scale (2026 — Law 5246/2025)
-// ---------------------------------------------------------------------------
+export interface TaxBracket {
+  limit: number
+  rate: number
+}
 
 export const STANDARD_BRACKETS: readonly TaxBracket[] = [
   { limit: 10_000, rate: 0.09 },
@@ -17,22 +16,18 @@ export const STANDARD_BRACKETS: readonly TaxBracket[] = [
   { limit: 40_000, rate: 0.34 },
   { limit: 60_000, rate: 0.39 },
   { limit: Infinity, rate: 0.44 },
-] as const
+]
 
-// ---------------------------------------------------------------------------
-// Family-based reductions — 2nd bracket (10,001–20,000)
-// Key = number of children, value = rate that replaces 20%
-// ---------------------------------------------------------------------------
+/** Up to this age the first two brackets are free of tax. */
+export const YOUTH_EXEMPT_MAX_AGE = 25
+/** Up to this age the second bracket has the reduced rate. */
+export const YOUTH_REDUCED_MAX_AGE = 30
+export const YOUTH_REDUCED_RATE = 0.09
 
-export const FAMILY_RATES_BRACKET_2: Readonly<Record<number, number>> = {
-  0: 0.2,
-  1: 0.18,
-  2: 0.16,
-  3: 0.09,
-  // 4+ → 0%
-}
+const FAMILY_RATES_BRACKET_2: Readonly<Record<number, number>> = { 0: 0.2, 1: 0.18, 2: 0.16, 3: 0.09 }
+const FAMILY_RATES_BRACKET_3: Readonly<Record<number, number>> = { 0: 0.26, 1: 0.24, 2: 0.22, 3: 0.2, 4: 0.18 }
 
-/** Get the 2nd-bracket rate based on number of children. 4+ children = 0%. */
+/** The rate from €10,000 to €20,000. It is zero from the fourth child. */
 export function getBracket2Rate(children: number): number {
   if (children >= 4) {
     return 0
@@ -40,20 +35,7 @@ export function getBracket2Rate(children: number): number {
   return FAMILY_RATES_BRACKET_2[children] ?? 0.2
 }
 
-// ---------------------------------------------------------------------------
-// Family-based reductions — 3rd bracket (20,001–30,000)
-// ---------------------------------------------------------------------------
-
-export const FAMILY_RATES_BRACKET_3: Readonly<Record<number, number>> = {
-  0: 0.26,
-  1: 0.24,
-  2: 0.22,
-  3: 0.2,
-  4: 0.18,
-  // Each child above four reduces this rate by another two percentage points.
-}
-
-/** Article 15: two percentage points per additional child, never below zero. */
+/** The rate from €20,000 to €30,000. Each child after the fourth takes off two more points, down to zero. */
 export function getBracket3Rate(children: number): number {
   if (children >= 5) {
     return Math.max(0, (26 - 2 * children) / 100)
@@ -61,14 +43,9 @@ export function getBracket3Rate(children: number): number {
   return FAMILY_RATES_BRACKET_3[children] ?? 0.26
 }
 
-// ---------------------------------------------------------------------------
-// Tax credit amounts (employees & mplokaki only)
-// ---------------------------------------------------------------------------
+// --- Tax credit (Article 16), for employees and qualifying invoice work ---
 
-// Article 16 KFE amounts (Law 5246/2025, tax year 2026).
-export const TAX_CREDIT_BASE: Readonly<Record<number, number>> & {
-  readonly 5: number
-} = {
+export const TAX_CREDIT_BASE: Readonly<Record<number, number>> & { readonly 5: number } = {
   0: 777,
   1: 900,
   2: 1_120,
@@ -76,135 +53,63 @@ export const TAX_CREDIT_BASE: Readonly<Record<number, number>> & {
   4: 1_580,
   5: 1_780,
 }
-
-/** Additional credit per child beyond five. */
 export const TAX_CREDIT_EXTRA_PER_CHILD = 220
-
-/** Income threshold above which the credit phases out. */
 export const TAX_CREDIT_PHASE_OUT_THRESHOLD = 12_000
-
-/** Reduction per EUR 1,000 above the threshold. */
+/** Taken off the credit for each €1,000 above the threshold. */
 export const TAX_CREDIT_PHASE_OUT_PER_1000 = 20
 
-// ---------------------------------------------------------------------------
-// Employee EFKA rates — standard private-sector coverage (KPK 101)
-// ---------------------------------------------------------------------------
+// --- Employee contributions (KPK 101, e-EFKA Circular 38/2024) ---
 
-// e-EFKA Circular 38/2024, KPK 101: effective 1 January 2025 and applicable in 2026.
 export const EMPLOYEE_SS_RATE = 0.1337
 export const EMPLOYER_SS_RATE = 0.2179
-
-/** Monthly contribution ceiling (EUR). */
 export const EMPLOYEE_SS_CEILING_MONTHLY = 7_761.94
-
-/** Number of salary months per year (12 + Christmas + Easter + Summer leave). */
+/** 12 months and the Christmas, Easter and summer payments. */
 export const SALARY_MONTHS = 14
 
-// ---------------------------------------------------------------------------
-// Self-employed EFKA categories (2026, +2.5% from 2025)
-// ---------------------------------------------------------------------------
+// --- Contributions of the self-employed (EFKA) ---
 
-export const UNEMPLOYMENT_CONTRIBUTION_MONTHLY = 10
-
-/** Pension and health only; use getMonthlyEfka/getAnnualEfka for payable totals. */
-export const EFKA_CATEGORIES: readonly EfkaCategory[] = [
-  {
-    id: 'special',
-    label: 'Ειδική',
-    pension: 111.06,
-    health: 39.4,
-    monthly: 150.46,
-    note: 'First 5 years only',
-  },
-  {
-    id: '1st',
-    label: '1η',
-    pension: 185.09,
-    health: 65.68,
-    monthly: 250.77,
-    note: 'Default',
-  },
-  {
-    id: '2nd',
-    label: '2η',
-    pension: 222.12,
-    health: 78.81,
-    monthly: 300.93,
-    note: '',
-  },
-  {
-    id: '3rd',
-    label: '3η',
-    pension: 281.82,
-    health: 78.81,
-    monthly: 360.63,
-    note: '',
-  },
-  {
-    id: '4th',
-    label: '4η',
-    pension: 354.66,
-    health: 78.81,
-    monthly: 433.47,
-    note: '',
-  },
-  {
-    id: '5th',
-    label: '5η',
-    pension: 440.64,
-    health: 78.81,
-    monthly: 519.45,
-    note: '',
-  },
-  {
-    id: '6th',
-    label: '6η',
-    pension: 597.06,
-    health: 78.81,
-    monthly: 675.87,
-    note: '',
-  },
-] as const
-
-// ---------------------------------------------------------------------------
-// Prepayment rates for self-employed
-// ---------------------------------------------------------------------------
-
-export const PREPAYMENT_RATE_FIRST_YEAR = 0.275 // 55% × 50% discount
-export const PREPAYMENT_RATE_STANDARD = 0.55
-
-/** Half the standard advance for the first declaration of business income. */
-export function getPrepaymentRate(firstIncomeDeclaration: boolean): number {
-  if (firstIncomeDeclaration) {
-    return PREPAYMENT_RATE_FIRST_YEAR
-  }
-  return PREPAYMENT_RATE_STANDARD
+/** Monthly amounts without unemployment. `getMonthlyEfka` gives the amount to pay. */
+export const EFKA_CATEGORIES: Readonly<Record<EfkaCategoryId, { pension: number; health: number }>> = {
+  special: { pension: 111.06, health: 39.4 },
+  '1st': { pension: 185.09, health: 65.68 },
+  '2nd': { pension: 222.12, health: 78.81 },
+  '3rd': { pension: 281.82, health: 78.81 },
+  '4th': { pension: 354.66, health: 78.81 },
+  '5th': { pension: 440.64, health: 78.81 },
+  '6th': { pension: 597.06, health: 78.81 },
 }
+export const UNEMPLOYMENT_CONTRIBUTION_MONTHLY = 10
+/** The special category is for the first years in business. */
+export const SPECIAL_EFKA_MAX_YEARS = 5
 
-// ---------------------------------------------------------------------------
-// Mplokaki withholding rate
-// ---------------------------------------------------------------------------
+// --- Sole proprietors and invoice work ---
+
+export const PREPAYMENT_RATE_STANDARD = 0.55
+/** Half the standard advance, for the first declaration of business income. */
+export const PREPAYMENT_RATE_FIRST_YEAR = 0.275
+
+/** The minimum taxable income of Articles 28A–28C applies after these years. */
+export const MINIMUM_INCOME_EXEMPT_YEARS = 3
+
+/** New businesses with low revenue pay half the tax of the first bracket. */
+export const NEW_BUSINESS_DISCOUNT = 0.5
+export const NEW_BUSINESS_MAX_YEARS = 3
+export const NEW_BUSINESS_MAX_REVENUE = 10_000
 
 export const MPLOKAKI_WITHHOLDING_RATE = 0.2
 
-// ---------------------------------------------------------------------------
-// First-year entrepreneur benefit
-// ---------------------------------------------------------------------------
+// --- Companies (IKE and E.E.) ---
 
-/** Discount on first bracket for first 3 years: 50% (9% → 4.5%). */
-export const FIRST_YEAR_BRACKET_DISCOUNT = 0.5
-export const FIRST_YEAR_BENEFIT_MAX_YEARS = 3
+export const CORPORATE_TAX_RATE = 0.22
+export const DIVIDEND_TAX_RATE = 0.05
+export const CORPORATE_PREPAYMENT_RATE = 0.8
+/** For the first three years of an eligible new company. */
+export const CORPORATE_PREPAYMENT_RATE_REDUCED = 0.4
 
-// ---------------------------------------------------------------------------
-// Lookup helper for EFKA categories
-// ---------------------------------------------------------------------------
+/** The business levy depends on where the head office is. */
+export const HEAD_OFFICE_LEVIES = [0, 800, 1000] as const
+export type HeadOfficeLevy = (typeof HEAD_OFFICE_LEVIES)[number]
 
-const efkaCategoryMap = new Map<EfkaCategoryId, EfkaCategory>(EFKA_CATEGORIES.map((c) => [c.id, c]))
-
-export function getEfkaCategory(id: EfkaCategoryId): EfkaCategory {
-  const category = efkaCategoryMap.get(id)
-  if (!category) {
-    throw new Error(`Unknown EFKA category: ${id}`)
-  }
-  return category
-}
+export const IKE_LEGAL_RESERVE_RATE = 0.05
+export const IKE_ANNUAL_GEMI_FEE = 100
+export const PARTNERSHIP_ANNUAL_GEMI_FEE = 80

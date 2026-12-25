@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PARTNERSHIP_SETUP } from '@/features/partnership/partnership'
 import { formatMoney } from '@/shared/format'
+import { isBlank } from '@/shared/parse'
 import type { Period } from '@/shared/period'
 import { PageHeading } from '@/shared/ui/page-heading'
 import { Panel, Panels } from '@/shared/ui/panel'
@@ -25,7 +26,7 @@ export function ComparePage() {
   const { displayedAmount, monthlyGross } = getOfferAmounts(fields.offer, fields.offerPeriod, period)
   const ranked = rankOptions(fields, partnership)
   const best = ranked?.[0]
-  const hasInput = fields.offer.trim() !== ''
+  const hasInput = !isBlank(fields.offer)
 
   function changePeriod(next: Period) {
     // An amount that cannot be converted stays as typed, and now belongs to the new period.

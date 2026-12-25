@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import type { ModeView } from '@/features/calculator/mode'
+import { isBlank } from '@/shared/parse'
 import { useFields } from '@/shared/use-fields'
 
 import { mplokakiRows } from './breakdown'
@@ -13,11 +14,11 @@ export function useMplokaki(): ModeView {
   const estimate = estimateMplokaki(fields)
   return {
     inputs: <MplokakiInputs fields={fields} set={set} />,
-    hasInput: fields.monthly !== '',
+    hasInput: !isBlank(fields.monthly),
     problem: fields.qualified ? undefined : t('inputs.article12Required'),
     result: estimate && {
       gross: estimate.annualGrossInvoiced,
-      taxes: estimate.annualTax + estimate.annualEFKA,
+      taxes: estimate.totalTaxesAnnual,
       net: estimate.annualNet,
       labels: { gross: t('results.invoiced'), taxes: t('results.taxAndEfka'), net: t('results.net') },
       payments: 12,

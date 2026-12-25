@@ -1,36 +1,49 @@
 import { calculateTax } from './calculate-tax'
 import { MPLOKAKI_WITHHOLDING_RATE } from './constants'
 import { getAnnualEfka } from './efka'
+import { roundMoney } from './money'
+import { AgeSchema, AmountSchema, ChildrenSchema, EfkaCategoryIdSchema } from './schemas'
 import { taxCredit } from './tax-credit'
-import { MplokakiInputSchema, type MplokakiInput, type MplokakiResult } from './types'
+import { z } from './zod'
+
+const MplokakiInputSchema = z.object({
+  /** This calculator is only for confirmed Article 12(2)(f) tax treatment. */
+  qualifiesForEmployeeTax: z.literal(true),
+  annualGrossInvoiced: AmountSchema,
+  efkaCategory: EfkaCategoryIdSchema.default('1st'),
+  insurance: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('category'), additionalMonthly: AmountSchema }),
+      z.object({ kind: z.literal('article39'), annualWorkerContributions: AmountSchema }),
+    ])
+    .default({ kind: 'category', additionalMonthly: 0 }),
+  annualWithheld: AmountSchema.optional(),
+  children: ChildrenSchema,
+  age: AgeSchema,
+})
+
+export type MplokakiInput = z.input<typeof MplokakiInputSchema>
 
 /** Confirmed Article 12(2)(f) tax treatment; insurance eligibility is independent. */
-export function calculateMplokaki(input: MplokakiInput): MplokakiResult {
-  const { annualGrossInvoiced, efkaCategory, children, age, insurance, annualWithheld } =
+export function calculateMplokaki(input: MplokakiInput) {
+  const { annualGrossInvoiced, efkaCategory, insurance, annualWithheld, children, age } =
     MplokakiInputSchema.parse(input)
-  const annualEFKA =
-    insurance?.kind === 'article39'
-      ? Math.round(insurance.annualWorkerContributions * 100) / 100
-      : Math.round((getAnnualEfka(efkaCategory) + (insurance?.additionalMonthly ?? 0) * 12) * 100) / 100
+  const annualEFKA = roundMoney(
+    insurance.kind === 'article39'
+      ? insurance.annualWorkerContributions
+      : getAnnualEfka(efkaCategory) + insurance.additionalMonthly * 12,
+  )
 
-  const taxableIncome = Math.max(0, Math.round((annualGrossInvoiced - annualEFKA) * 100) / 100)
-
-  // Employee-style tax with family reductions
+  const taxableIncome = Math.max(0, roundMoney(annualGrossInvoiced - annualEFKA))
   const taxBreakdown = calculateTax(taxableIncome, children, age)
-  const grossTax = taxBreakdown.grossTax
+  const { grossTax } = taxBreakdown
   const credit = Math.min(grossTax, taxCredit(taxableIncome, children))
-  const annualTax = Math.round(Math.max(0, grossTax - credit) * 100) / 100
+  const annualTax = roundMoney(grossTax - credit)
+  const totalTaxesAnnual = roundMoney(annualTax + annualEFKA)
+  const annualNet = roundMoney(annualGrossInvoiced - totalTaxesAnnual)
 
   // Actual withholding, or the explicitly disclosed 20% scenario assumption.
-  const totalWithheld = Math.round((annualWithheld ?? annualGrossInvoiced * MPLOKAKI_WITHHOLDING_RATE) * 100) / 100
-
-  // Balance due: positive = owes money, negative = refund
-  const balanceDue = Math.round((annualTax - totalWithheld) * 100) / 100
-
-  const annualNet = Math.round((annualGrossInvoiced - annualEFKA - annualTax) * 100) / 100
-  const monthlyNet = Math.round((annualNet / 12) * 100) / 100
-
-  const effectiveTaxRate = annualGrossInvoiced > 0 ? (annualTax + annualEFKA) / annualGrossInvoiced : 0
+  const totalWithheld = roundMoney(annualWithheld ?? annualGrossInvoiced * MPLOKAKI_WITHHOLDING_RATE)
 
   return {
     annualGrossInvoiced,
@@ -39,11 +52,15 @@ export function calculateMplokaki(input: MplokakiInput): MplokakiResult {
     grossTax,
     taxCredit: credit,
     annualTax,
+    totalTaxesAnnual,
     totalWithheld,
-    balanceDue,
+    /** What is still owed, or a refund when it is negative. */
+    balanceDue: roundMoney(annualTax - totalWithheld),
     annualNet,
-    monthlyNet,
-    effectiveTaxRate,
+    monthlyNet: roundMoney(annualNet / 12),
+    effectiveTaxRate: annualGrossInvoiced > 0 ? totalTaxesAnnual / annualGrossInvoiced : 0,
     taxBreakdown,
   }
 }
+
+export type MplokakiResult = ReturnType<typeof calculateMplokaki>

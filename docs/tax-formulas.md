@@ -1,6 +1,6 @@
 # Greek tax and insurance calculations — tax year 2026
 
-Baseline reviewed September 2026. Single-member IKE rules reviewed 20 November 2026. This is a full-year scenario calculator, not a tax-return engine. Monthly business income assumes 12 equal months; employee salary assumes 14 equal salary units. Amounts exclude VAT. The sole proprietor and invoice scenarios treat the modelled contributions as deductible.
+Baseline reviewed September 2026. Single-member IKE rules reviewed 20 November 2026. This is a full-year scenario calculator, not a tax-return engine. Every amount and rate below is in `src/lib/tax/constants.ts`, and the texts on the site take them from there. Monthly business income assumes 12 equal months; employee salary assumes 14 equal salary units. Amounts exclude VAT. The sole proprietor and invoice scenarios treat the modelled contributions as deductible.
 
 ## Income tax
 
@@ -40,7 +40,7 @@ Non-salaried insurance categories:
 | 5th      |                  €519.45 |                   €529.45 |
 | 6th      |                  €675.87 |                   €685.87 |
 
-`EFKA_CATEGORIES.monthly` holds pension and health only. All calculations and category labels use the helpers, which add €10 unemployment. Additional monthly insurance is entered separately, including applicable supplementary, lump-sum and other mandatory contributions. Special-category selection requires first-five-year eligibility; the business calculator rejects it after year five. The invoice calculator labels this eligibility condition explicitly.
+`EFKA_CATEGORIES` holds pension and health only. All calculations and category labels use the helpers in `efka.ts`, which add €10 unemployment. Additional monthly insurance is entered separately, including applicable supplementary, lump-sum and other mandatory contributions. Special-category selection requires first-five-year eligibility; the business calculator rejects it after year five. The invoice calculator labels this eligibility condition explicitly.
 
 Source: [e-EFKA non-salaried categories and additional levies](https://www.e-efka.gov.gr/el/asphalismenoi/me-misthotoi/neo-systhma-asfalistikon-eisforon/eleftheroi-epaggelmaties-aftoapasxoloumenoi).
 

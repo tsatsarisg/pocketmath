@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { PartnershipSetup } from '@/features/partnership/partnership'
 import { PartnershipSetupFields } from '@/features/partnership/setup-fields'
 import { MinimumIncomeField, YearsField } from '@/features/self-employed/business-years-fields'
+import { DEFAULT_PARTNER_MONTHLY_EFKA, DEFAULT_PARTNER_PROFIT_SHARE } from '@/lib/tax/partnership'
 import { CheckField } from '@/shared/fields/check-field'
 import { HeadOfficeLevyField, ReducedPrepaymentField } from '@/shared/fields/company-fields'
 import { EfkaField } from '@/shared/fields/efka-field'
 import { NumberField } from '@/shared/fields/number-field'
+import { formatMoneyWithCents } from '@/shared/format'
 import { parseField } from '@/shared/parse'
 import type { Period } from '@/shared/period'
 import { Disclosure } from '@/shared/ui/disclosure'
@@ -34,18 +36,14 @@ export function OfferFields({ fields, set, period, amount }: OfferFieldsProps) {
         field={annual ? 'annual-offer' : 'monthly'}
         label={t(annual ? 'compare.offerAnnual' : 'compare.offerMonthly')}
         value={amount}
-        onChange={(offer) => {
-          set({ offer, offerPeriod: period })
-        }}
+        onChange={(offer) => set({ offer, offerPeriod: period })}
         placeholder={annual ? '48000' : '4000'}
       />
       <NumberField
         field="expenses"
         label={t('compare.commonExpenses')}
         value={fields.commonExpenses}
-        onChange={(commonExpenses) => {
-          set({ commonExpenses })
-        }}
+        onChange={(commonExpenses) => set({ commonExpenses })}
         optional
       />
       <Hint>{t(parseField(fields.years, 'years') === 1 ? 'compare.quickBasisFirst' : 'compare.quickBasis')}</Hint>
@@ -62,35 +60,26 @@ export function ScenarioFields({ fields, set, partnership, setPartnership }: Sce
   const { t } = useTranslation()
   return (
     <Disclosure label={t('compare.addScenarios')}>
-      <CheckField
-        checked={fields.withEmployee}
-        onChange={(withEmployee) => {
-          set({ withEmployee })
-        }}
-      >
+      <CheckField checked={fields.withEmployee} onChange={(withEmployee) => set({ withEmployee })}>
         {t('compare.includeEmployee')}
       </CheckField>
       {fields.withEmployee && <Hint>{t('compare.basis')}</Hint>}
-      <CheckField
-        checked={fields.withMplokaki}
-        onChange={(withMplokaki) => {
-          set({ withMplokaki })
-        }}
-      >
+      <CheckField checked={fields.withMplokaki} onChange={(withMplokaki) => set({ withMplokaki })}>
         {t('compare.includeMplokaki')}
       </CheckField>
       {fields.withMplokaki && <Hint>{t('compare.mplokakiBasis')}</Hint>}
-      <CheckField
-        checked={fields.withPartnership}
-        onChange={(withPartnership) => {
-          set({ withPartnership })
-        }}
-      >
+      <CheckField checked={fields.withPartnership} onChange={(withPartnership) => set({ withPartnership })}>
         {t('compare.includePartnership')}
       </CheckField>
       {fields.withPartnership && (
         <>
-          <Hint>{t('compare.partnershipBasis')}</Hint>
+          <Hint>
+            {t('compare.partnershipBasis', {
+              share: DEFAULT_PARTNER_PROFIT_SHARE,
+              otherShare: 100 - DEFAULT_PARTNER_PROFIT_SHARE,
+              efka: formatMoneyWithCents(DEFAULT_PARTNER_MONTHLY_EFKA),
+            })}
+          </Hint>
           <Hint>{t('partnership.liability')}</Hint>
           <div className="grid gap-4 sm:grid-cols-2">
             <PartnershipSetupFields
@@ -111,60 +100,37 @@ export function EstimateFields({ fields, set }: CompareInputsProps) {
   return (
     <Disclosure label={t('compare.taxProfile')}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <EfkaField
-          value={fields.efka}
-          onChange={(efka) => {
-            set({ efka })
-          }}
-          years={fields.years}
-        />
+        <EfkaField value={fields.efka} onChange={(efka) => set({ efka })} years={fields.years} />
         <HeadOfficeLevyField
           label={t('compare.ikeLevy')}
           value={fields.ikeLevy}
-          onChange={(ikeLevy) => {
-            set({ ikeLevy })
-          }}
+          onChange={(ikeLevy) => set({ ikeLevy })}
         />
         <NumberField
           field="expenses"
           label={t('compare.selfEmployedExpenses')}
           value={fields.selfEmployedExpenses}
-          onChange={(selfEmployedExpenses) => {
-            set({ selfEmployedExpenses })
-          }}
+          onChange={(selfEmployedExpenses) => set({ selfEmployedExpenses })}
         />
         <NumberField
           field="expenses"
           label={t('compare.ikeExpenses')}
           value={fields.ikeExpenses}
-          onChange={(ikeExpenses) => {
-            set({ ikeExpenses })
-          }}
+          onChange={(ikeExpenses) => set({ ikeExpenses })}
         />
-        <NumberField
-          field="age"
-          label={t('inputs.age')}
-          value={fields.age}
-          onChange={(age) => {
-            set({ age })
-          }}
-        />
+        <NumberField field="age" label={t('inputs.age')} value={fields.age} onChange={(age) => set({ age })} />
         <NumberField
           field="children"
           label={t('inputs.children')}
           value={fields.children}
-          onChange={(children) => {
-            set({ children })
-          }}
+          onChange={(children) => set({ children })}
         />
         <YearsField fields={fields} set={set} />
         <MinimumIncomeField fields={fields} set={set} />
       </div>
       <ReducedPrepaymentField
         checked={fields.reducedPrepayment}
-        onChange={(reducedPrepayment) => {
-          set({ reducedPrepayment })
-        }}
+        onChange={(reducedPrepayment) => set({ reducedPrepayment })}
       />
       <Hint>{t('compare.expensesHelp')}</Hint>
     </Disclosure>

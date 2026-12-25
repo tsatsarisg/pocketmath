@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { getAnnualEfka } from '@/lib/tax/efka'
-import { eligibleEfka } from '@/shared/fields/efka-field'
 
-import { estimateSelfEmployed, SELF_EMPLOYED_FIELDS } from './self-employed'
+import { eligibleEfka, estimateSelfEmployed, SELF_EMPLOYED_FIELDS } from './self-employed'
 
 const fields = { ...SELF_EMPLOYED_FIELDS, monthly: '2000' }
 

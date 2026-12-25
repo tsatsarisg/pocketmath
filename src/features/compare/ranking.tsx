@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { useTranslation } from 'react-i18next'
 
+import { SALARY_MONTHS } from '@/lib/tax/constants'
 import { formatMoney, formatPercent } from '@/shared/format'
 import { Breakdown, type BreakdownRow } from '@/shared/ui/breakdown'
 import { Disclosure } from '@/shared/ui/disclosure'
@@ -12,7 +13,10 @@ export function Ranking({ options }: { options: readonly RankedOption[] }) {
 
   const details = ({ mode, ...entry }: RankedOption): (BreakdownRow | false)[] => [
     { label: t('compare.monthlyEquiv'), value: formatMoney(entry.annualNet / 12) },
-    mode === 'employee' && { label: `${t('compare.actualPaycheck')} (14×)`, value: formatMoney(entry.monthlyNet) },
+    mode === 'employee' && {
+      label: `${t('compare.actualPaycheck')} (${SALARY_MONTHS}×)`,
+      value: formatMoney(entry.monthlyNet),
+    },
     { label: t('compare.totalTaxes'), value: entry.totalTaxesAnnual },
     { label: t('compare.effectiveTaxRate'), value: formatPercent(entry.effectiveTaxRate) },
     entry.cashAfterAdvance !== undefined && {

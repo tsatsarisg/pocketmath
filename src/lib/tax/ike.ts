@@ -1,29 +1,25 @@
 import {
+  CORPORATE_PREPAYMENT_RATE,
+  CORPORATE_PREPAYMENT_RATE_REDUCED,
   CORPORATE_TAX_RATE,
   DIVIDEND_TAX_RATE,
-  getCorporatePrepaymentRate,
   HEAD_OFFICE_LEVIES,
-  roundMoney as round,
-  type HeadOfficeLevy,
-} from './corporate'
+  IKE_ANNUAL_GEMI_FEE,
+  IKE_LEGAL_RESERVE_RATE,
+} from './constants'
 import { getAnnualEfka } from './efka'
-import { EfkaCategoryIdSchema } from './types'
+import { roundMoney } from './money'
+import { AmountSchema, EfkaCategoryIdSchema } from './schemas'
 import { z } from './zod'
 
-const LEGAL_RESERVE_RATE = 0.05
-const ANNUAL_GEMI_FEE = 100
-
-export const IKE_HEAD_OFFICE_LEVIES = HEAD_OFFICE_LEVIES
-export type IkeHeadOfficeLevy = HeadOfficeLevy
-
-export const IkeInputSchema = z.object({
-  annualRevenue: z.number().min(0),
-  annualExpenses: z.number().min(0).default(0),
+const IkeInputSchema = z.object({
+  annualRevenue: AmountSchema,
+  annualExpenses: AmountSchema.default(0),
   efkaCategory: EfkaCategoryIdSchema.default('1st'),
-  additionalMonthlyInsurance: z.number().min(0).default(0),
-  headOfficeLevy: z.literal(IKE_HEAD_OFFICE_LEVIES).default(0),
+  additionalMonthlyInsurance: AmountSchema.default(0),
+  headOfficeLevy: z.literal(HEAD_OFFICE_LEVIES).default(0),
   reducedPrepayment: z.boolean().default(false),
-  distributionPercent: z.number().min(0).max(100).default(100),
+  distributionPercent: AmountSchema.max(100).default(100),
 })
 
 export type IkeInput = z.input<typeof IkeInputSchema>
@@ -40,26 +36,27 @@ export function calculateIke(input: IkeInput) {
     distributionPercent,
   } = IkeInputSchema.parse(input)
 
-  const annualGemiFee = ANNUAL_GEMI_FEE
-  const annualEFKA = round(getAnnualEfka(efkaCategory) + additionalMonthlyInsurance * 12)
+  const annualGemiFee = IKE_ANNUAL_GEMI_FEE
+  const annualEFKA = roundMoney(getAnnualEfka(efkaCategory) + additionalMonthlyInsurance * 12)
 
-  const profitBeforeTax = round(annualRevenue - annualExpenses - annualGemiFee)
+  const profitBeforeTax = roundMoney(annualRevenue - annualExpenses - annualGemiFee)
   const taxableProfit = Math.max(0, profitBeforeTax)
-  const corporateTax = round(taxableProfit * CORPORATE_TAX_RATE)
+  const corporateTax = roundMoney(taxableProfit * CORPORATE_TAX_RATE)
   // The business levy is not deductible for corporate income tax.
-  const profitAfterTax = round(profitBeforeTax - corporateTax - headOfficeLevy)
-  const legalReserve = round(Math.max(0, profitAfterTax) * LEGAL_RESERVE_RATE)
-  const grossDividend = round((Math.max(0, profitAfterTax) - legalReserve) * (distributionPercent / 100))
-  const dividendTax = round(grossDividend * DIVIDEND_TAX_RATE)
-  const netDividend = round(grossDividend - dividendTax)
-  const retainedProfit = round(Math.max(0, profitAfterTax) - grossDividend)
+  const profitAfterTax = roundMoney(profitBeforeTax - corporateTax - headOfficeLevy)
+  const distributableProfit = Math.max(0, profitAfterTax)
+  const legalReserve = roundMoney(distributableProfit * IKE_LEGAL_RESERVE_RATE)
+  const grossDividend = roundMoney((distributableProfit - legalReserve) * (distributionPercent / 100))
+  const dividendTax = roundMoney(grossDividend * DIVIDEND_TAX_RATE)
+  const netDividend = roundMoney(grossDividend - dividendTax)
+  const retainedProfit = roundMoney(distributableProfit - grossDividend)
   const operatingShortfall = Math.max(0, -profitAfterTax)
-  const annualNet = round(netDividend - annualEFKA - operatingShortfall)
-  const totalTaxesAnnual = round(corporateTax + dividendTax + headOfficeLevy + annualEFKA)
+  const annualNet = roundMoney(netDividend - annualEFKA - operatingShortfall)
+  const totalTaxesAnnual = roundMoney(corporateTax + dividendTax + headOfficeLevy + annualEFKA)
 
-  const prepaymentRate = getCorporatePrepaymentRate(reducedPrepayment)
-  const prepayment = round(corporateTax * prepaymentRate)
-  const companyBalanceAfterPrepayment = round(profitAfterTax - grossDividend - prepayment)
+  const prepaymentRate = reducedPrepayment ? CORPORATE_PREPAYMENT_RATE_REDUCED : CORPORATE_PREPAYMENT_RATE
+  const prepayment = roundMoney(corporateTax * prepaymentRate)
+  const companyBalanceAfterPrepayment = roundMoney(profitAfterTax - grossDividend - prepayment)
 
   return {
     annualRevenue,
@@ -78,7 +75,7 @@ export function calculateIke(input: IkeInput) {
     operatingShortfall,
     totalTaxesAnnual,
     annualNet,
-    monthlyNet: round(annualNet / 12),
+    monthlyNet: roundMoney(annualNet / 12),
     effectiveTaxRate: annualRevenue > 0 ? totalTaxesAnnual / annualRevenue : 0,
     prepaymentRate,
     prepayment,

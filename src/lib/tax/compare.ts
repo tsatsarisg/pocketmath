@@ -1,127 +1,89 @@
+import type { HeadOfficeLevy } from './constants'
 import { calculateEmployee } from './employee'
-import { calculateIke, type IkeHeadOfficeLevy } from './ike'
+import { calculateIke } from './ike'
+import { roundMoney } from './money'
 import { calculateMplokaki } from './mplokaki'
 import { calculatePartnership, type PartnershipInput } from './partnership'
+import type { EfkaCategoryId } from './schemas'
 import { calculateSelfEmployed } from './self-employed'
-import type { EfkaCategoryId } from './types'
 
 export interface CompareEntry {
   monthlyNet: number
   annualNet: number
   effectiveTaxRate: number
   totalTaxesAnnual: number
-  cashAfterAdvance?: number
+  /** What is left after the new tax advance: the person's money, or the company's. */
+  cashAfterAdvance?: number | undefined
 }
 
-export interface CompareResult {
-  employee: CompareEntry
-  'self-employed': CompareEntry
-  mplokaki: CompareEntry
-  ike: CompareEntry
-  partnership: CompareEntry
-}
-
+/** What is left out gets the default of the calculator that uses it. */
 interface CompareOptions {
-  age?: number
-  children?: number
-  yearsInBusiness?: number
-  annualSelfEmployedExpenses?: number
-  annualIkeExpenses?: number
+  age?: number | undefined
+  children?: number | undefined
+  yearsInBusiness?: number | undefined
   annualBusinessRevenue?: number
+  annualSelfEmployedExpenses?: number | undefined
+  annualIkeExpenses?: number | undefined
   annualInvoiceExpenses?: number
-  efkaCategory?: EfkaCategoryId
-  firstIncomeDeclaration?: boolean
-  reducedCorporatePrepayment?: boolean
-  ikeHeadOfficeLevy?: IkeHeadOfficeLevy
+  efkaCategory?: EfkaCategoryId | undefined
+  firstIncomeDeclaration?: boolean | undefined
+  reducedCorporatePrepayment?: boolean | undefined
+  ikeHeadOfficeLevy?: HeadOfficeLevy | undefined
   partnership?: Omit<PartnershipInput, 'annualRevenue' | 'distributionPercent' | 'reducedPrepayment'>
 }
 
+function entry(
+  { monthlyNet, annualNet, effectiveTaxRate, totalTaxesAnnual }: CompareEntry,
+  cashAfterAdvance?: number,
+): CompareEntry {
+  return { monthlyNet, annualNet, effectiveTaxRate, totalTaxesAnnual, cashAfterAdvance }
+}
+
 /** Compare annual net income for a shared monthly gross amount. */
-export function compareAll(
-  monthlyGross: number,
-  minimumTaxableIncome: number,
-  {
-    age = 35,
-    children = 0,
-    yearsInBusiness = 4,
-    annualSelfEmployedExpenses = 0,
-    annualIkeExpenses = 0,
-    annualBusinessRevenue = monthlyGross * 12,
+export function compareAll(monthlyGross: number, minimumTaxableIncome: number, options: CompareOptions = {}) {
+  const {
+    age,
+    children,
+    efkaCategory,
+    annualBusinessRevenue: annualRevenue = monthlyGross * 12,
     annualInvoiceExpenses = 0,
-    efkaCategory = '1st',
-    firstIncomeDeclaration = false,
-    reducedCorporatePrepayment = false,
-    ikeHeadOfficeLevy = 0,
-    partnership,
-  }: CompareOptions = {},
-): CompareResult {
-  const annualRevenue = annualBusinessRevenue
-  const emp = calculateEmployee({ monthlyGross, children, age })
-  const se = calculateSelfEmployed({
-    minimumTaxableIncome,
+    reducedCorporatePrepayment: reducedPrepayment,
+  } = options
+
+  const employee = calculateEmployee({ monthlyGross, children, age })
+  const selfEmployed = calculateSelfEmployed({
     annualRevenue,
-    annualExpenses: annualSelfEmployedExpenses,
+    annualExpenses: options.annualSelfEmployedExpenses,
     efkaCategory,
     age,
     children,
-    yearsInBusiness,
-    firstIncomeDeclaration,
+    yearsInBusiness: options.yearsInBusiness,
+    minimumTaxableIncome,
+    firstIncomeDeclaration: options.firstIncomeDeclaration,
   })
-  const mp = calculateMplokaki({
+  const mplokaki = calculateMplokaki({
     qualifiesForEmployeeTax: true,
     annualGrossInvoiced: annualRevenue,
     efkaCategory,
     children,
     age,
   })
+  // Expenses do not reduce the tax on invoice work, only what is left.
+  const mplokakiNet = roundMoney(mplokaki.annualNet - annualInvoiceExpenses)
   const ike = calculateIke({
     annualRevenue,
-    annualExpenses: annualIkeExpenses,
+    annualExpenses: options.annualIkeExpenses,
     efkaCategory,
-    headOfficeLevy: ikeHeadOfficeLevy,
-    reducedPrepayment: reducedCorporatePrepayment,
+    headOfficeLevy: options.ikeHeadOfficeLevy,
+    reducedPrepayment,
   })
-  const partnershipResult = calculatePartnership({
-    ...partnership,
-    annualRevenue,
-    reducedPrepayment: reducedCorporatePrepayment,
-  })
-
-  const invoiceNet = mp.annualNet - annualInvoiceExpenses
+  const partnership = calculatePartnership({ ...options.partnership, annualRevenue, reducedPrepayment })
 
   return {
-    employee: {
-      monthlyNet: emp.monthlyNet,
-      annualNet: emp.annualNet,
-      effectiveTaxRate: emp.effectiveTaxRate,
-      totalTaxesAnnual: emp.annualTax + emp.annualEmployeeSS,
-    },
-    'self-employed': {
-      monthlyNet: se.monthlyNet,
-      annualNet: se.annualNet,
-      effectiveTaxRate: se.effectiveTaxRate,
-      totalTaxesAnnual: se.annualTax + se.annualEFKA,
-      cashAfterAdvance: se.netAfterPrepayment,
-    },
-    mplokaki: {
-      monthlyNet: Math.round((invoiceNet / 12) * 100) / 100,
-      annualNet: invoiceNet,
-      effectiveTaxRate: mp.effectiveTaxRate,
-      totalTaxesAnnual: mp.annualTax + mp.annualEFKA,
-    },
-    ike: {
-      monthlyNet: ike.monthlyNet,
-      annualNet: ike.annualNet,
-      effectiveTaxRate: ike.effectiveTaxRate,
-      totalTaxesAnnual: ike.totalTaxesAnnual,
-      cashAfterAdvance: ike.companyBalanceAfterPrepayment,
-    },
-    partnership: {
-      monthlyNet: partnershipResult.monthlyNet,
-      annualNet: partnershipResult.annualNet,
-      effectiveTaxRate: partnershipResult.effectiveTaxRate,
-      totalTaxesAnnual: partnershipResult.totalTaxesAnnual,
-      cashAfterAdvance: partnershipResult.companyBalanceAfterPrepayment,
-    },
+    employee: entry(employee),
+    'self-employed': entry(selfEmployed, selfEmployed.netAfterPrepayment),
+    mplokaki: entry({ ...mplokaki, annualNet: mplokakiNet, monthlyNet: roundMoney(mplokakiNet / 12) }),
+    ike: entry(ike, ike.companyBalanceAfterPrepayment),
+    partnership: entry(partnership, partnership.companyBalanceAfterPrepayment),
   }
 }

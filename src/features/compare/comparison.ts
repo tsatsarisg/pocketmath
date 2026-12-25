@@ -2,9 +2,9 @@ import type { Mode } from '@/features/calculator/mode'
 import { type PartnershipSetup, readPartnershipSetup } from '@/features/partnership/partnership'
 import { applicableMinimumIncome } from '@/features/self-employed/self-employed'
 import { compareAll, type CompareEntry } from '@/lib/tax/compare'
-import type { HeadOfficeLevy } from '@/lib/tax/corporate'
-import type { EfkaCategoryId } from '@/lib/tax/types'
-import { parseFields } from '@/shared/parse'
+import type { HeadOfficeLevy } from '@/lib/tax/constants'
+import type { EfkaCategoryId } from '@/lib/tax/schemas'
+import { isBlank, parseFields } from '@/shared/parse'
 import type { Period } from '@/shared/period'
 
 import { getOfferAmounts } from './offer-amount'
@@ -54,7 +54,7 @@ export interface RankedOption extends CompareEntry {
 export function rankOptions(fields: CompareFields, partnershipSetup: PartnershipSetup): RankedOption[] | null {
   const { monthlyGross, annualBusinessRevenue } = getOfferAmounts(fields.offer, fields.offerPeriod, fields.offerPeriod)
   const numbers = parseFields({
-    common: [fields.commonExpenses.trim() || '0', 'expenses'],
+    common: [isBlank(fields.commonExpenses) ? '0' : fields.commonExpenses, 'expenses'],
     selfEmployed: [fields.selfEmployedExpenses, 'expenses'],
     ike: [fields.ikeExpenses, 'expenses'],
     age: [fields.age, 'age'],
