@@ -7,93 +7,40 @@ It starts from a full-year, first-opening scenario and offers E.E. as an option.
 
 ## Development
 
-Use Node.js 24.22.1 (the current Node 24 LTS patch, pinned in `.nvmrc`) and
-Corepack with the integrity-pinned pnpm 12.14.0 from `package.json`.
-
-On macOS with Homebrew:
+Install Node.js 26 (the version in `.nvmrc`) and pnpm.
 
 ```sh
-brew upgrade node@24
-node --version     # Must satisfy engines.node in package.json
-corepack enable
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm dev           # http://localhost:3000/pocketmath
+pnpm check         # Types, lint, formatting, unit tests and the production build
+pnpm test:e2e      # Browser and accessibility tests on Apple screen sizes, after `pnpm build`
+pnpm preview       # Serves the built site as GitHub Pages does
+pnpm assets        # Redraws the PNG icons and the social image
 ```
 
-If you use nvm instead, `nvm install` and `nvm use` read the same `.nvmrc` pin.
+The first browser test run needs `pnpm exec playwright install webkit chromium`.
+Headless WebKit does not draw the glass blur, so check that in Safari or Chrome.
 
-Open http://localhost:3000. React, Next.js, Zod, and all other dependencies use
-exact versions. TypeScript 7 checks application code, configuration, and tests;
-[Oxlint](https://oxc.rs/docs/guide/usage/linter/type-aware.html) runs strict
-type-aware rules plus the React Hooks compiler rules.
-`eslint-plugin-react-hooks` is loaded by Oxlint and does not require ESLint.
+## Structure
 
-```sh
-pnpm typecheck      # Generate Next route types, then run TypeScript
-pnpm lint          # Zero warnings; unsafe types and unhandled promises are errors
-pnpm lint:fix
-pnpm format:check
-pnpm format
-pnpm test
-pnpm check         # Types, lint, formatting, tests, and production build
-pnpm build:pages   # Also verify the GitHub Pages static export before shipping
-pnpm assets:generate
-```
+- `src/features/*`: one folder for each work type, the comparison, navigation and privacy. Fields, calculation, inputs, breakdown and tests sit together.
+- `src/shared`: fields, UI, number parsing and formatting that several features use
+- `src/lib/tax`: the tax rules, explained in `docs/tax-formulas.md`
+- `src/app`: routes, page metadata and the design tokens in `globals.css`
+- `src/i18n`: Greek and English texts. The address sets the language: Greek at `/`, English at `/en`
 
-## Dependency maintenance
+To add a work type, give it a folder with a hook that returns a `ModeView`, then list it in
+`features/calculator/mode.ts` and `calculator-page.tsx`.
 
-[Supply-chain policy](https://pnpm.io/supply-chain-security) lives in
-`pnpm-workspace.yaml`: seven-day release quarantine,
-exact versions, strict engines and peers, blocked exotic subdependencies,
-provenance downgrade protection, and explicitly denied lifecycle builds. Do not
-bypass the quarantine or allow build scripts to make an upgrade pass. New build
-script requests need inspection; use prebuilt optional platform packages when
-available. Node security patches and pnpm upgrades are reviewed separately.
+## Dependencies
 
-```sh
-pnpm deps:check
-pnpm update --latest
-pnpm audit
-pnpm check
-pnpm build:pages
-pnpm install --frozen-lockfile
-```
+`pnpm-workspace.yaml` holds the supply-chain policy: exact versions, a seven-day wait for new
+releases and no install scripts. Do not bypass it to make an upgrade pass. Dependabot updates the
+pinned workflow actions, and a weekly workflow checks for known vulnerabilities.
 
-Review manifests and the lockfile together, including peer compatibility and any
-new lifecycle scripts. An upstream latest release can remain quarantined: keep
-the newest eligible release instead of adding exclusions. Keep `@types/node` on
-the Node 24 line. For pnpm upgrades, update the integrity-pinned `packageManager`
-and `engines.pnpm` together. For Node upgrades, update `.nvmrc` and
-`engines.node`; both GitHub workflows read `.nvmrc`.
+## Security and privacy
 
-The shadcn CLI and Testing Library packages are unnecessary for this project.
-The UI components are local source, their Base UI state variants live in
-`src/app/globals.css`, and tests use Vitest with React's server renderer.
-Sharp remains required by the asset-generation script. Vite is an explicit
-Vitest 5 peer dependency; optional browser-mocking and ESLint peers are not
-installed.
-
-## Project structure
-
-- `src/components/`: local React UI components
-- `src/lib/tax/`: tax calculations and regression tests
-- `src/app/`: Next.js routes, layouts, and styles
-- `src/i18n/`: Greek and English translations
-- `docs/tax-formulas.md`: calculation documentation
-
-GitHub Pages uses `GITHUB_PAGES=true` to export the `/pocketmath` subpath;
-normal development and server builds use the root path.
-
-## Security boundary
-
-The GitHub Pages build runs calculations in browser memory. The app has no
-backend or analytics. Only language and theme preferences are stored locally.
-
-`pnpm build:pages` hashes the inline scripts in the generated HTML and places the
-CSP before page scripts. Inline styles support the UI. GitHub Pages serves the
-CSP as HTML metadata. Frame-embedding protection for the application itself
-requires an HTTP response header at the hosting layer. The server build and
-hosts that support `_headers` have their own header configuration.
-
-The deployment workflow checks the lockfile for high and critical npm advisories
-before uploading the site.
+Calculations run in the browser. There is no backend and no analytics; only the language and theme
+are stored, on the device. `pnpm build` adds the hashes of each page's inline scripts to its content
+security policy. GitHub Pages cannot send custom headers, so the policy is a `<meta>` tag and cannot
+stop other sites from embedding the page.

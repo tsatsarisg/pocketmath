@@ -1,5 +1,7 @@
 {
   "nav": {
+    "label": "Main",
+    "calculator": "Calculator",
     "compare": "Compare"
   },
   "hero": {
@@ -8,7 +10,7 @@
   },
   "modes": {
     "employee": "Employee",
-    "selfEmployed": "Self-Employed",
+    "self-employed": "Self-Employed",
     "mplokaki": "Block Invoice",
     "ike": "Single-member IKE",
     "partnership": "E.E."
@@ -19,6 +21,7 @@
   },
   "inputs": {
     "details": "Income details",
+    "mode": "Work or business type",
     "grossMonthly": "Gross salary / month",
     "children": "Children",
     "age": "Age",
@@ -56,56 +59,43 @@
     "net": "Net",
     "perMonth": "/month",
     "perYear": "/year",
-    "paycheckBadge": "1 of 14 paychecks / year",
     "emptyState": "Enter a monthly amount to see the result",
-    "invalid": "Correct the highlighted fields to see your result."
+    "invalid": "Correct the highlighted fields to see your result.",
+    "paycheck": "1 of 14 paychecks a year"
   },
   "disclaimer": "2026 estimates for planning. Check the figures with an accountant before filing or choosing a business structure.",
   "breakdown": {
+    "expenses": "Expenses",
+    "efka": "EFKA",
+    "taxableIncome": "Taxable income",
+    "grossTax": "Income tax (gross)",
+    "taxCredit": "Tax credit",
+    "netTax": "Income tax (net)",
+    "netIncome": "Net income",
+    "effectiveTaxRate": "Effective tax & contribution rate",
     "employee": {
       "grossSalary": "Gross salary",
       "salaries": "x14 salaries",
       "employeeSs": "Employee SS contributions",
       "ssRate": "13.37%",
-      "taxableIncome": "Taxable income",
-      "grossTax": "Income tax (gross)",
-      "taxCredit": "Tax credit",
-      "netTax": "Income tax (net)",
-      "netIncome": "Net income",
-      "effectiveTaxRate": "Effective tax & contribution rate",
       "employerCost": "Employer cost (21.79% SS)"
     },
     "selfEmployed": {
-      "annualRevenue": "Revenue",
-      "annualExpenses": "Expenses",
-      "annualEfka": "EFKA",
-      "taxableIncome": "Taxable income",
-      "grossTax": "Income tax (gross)",
+      "actualProfit": "Actual profit after insurance",
+      "minimumIncome": "Applicable minimum taxable income",
       "firstYearBenefit": "First 3-year discount",
       "firstYearBenefitSub": "First 3 years, revenue up to €10,000",
-      "annualTax": "Income tax (net)",
       "prepayment": "Tax prepayment",
       "prepaymentSub": "of tax",
       "totalTaxWithPrepayment": "Total tax + prepayment",
-      "netIncome": "Net income",
-      "effectiveTaxRate": "Effective tax & contribution rate",
-      "actualProfit": "Actual profit after insurance",
-      "minimumIncome": "Applicable minimum taxable income",
       "netAfterPrepayment": "Net after new tax prepayment",
       "cashHelp": "Net income excludes the new tax advance. The amount after prepayment is before credits for previous advances or withholding; it is not the final tax settlement."
     },
     "mplokaki": {
       "grossInvoiced": "Total invoiced",
-      "annualEfka": "EFKA",
-      "taxableIncome": "Taxable income",
-      "grossTax": "Income tax (gross)",
-      "taxCredit": "Tax credit",
-      "annualTax": "Income tax (net)",
       "totalWithheld": "Income tax withheld",
       "balanceDue": "Balance due",
-      "refund": "Tax refund",
-      "netIncome": "Net income",
-      "effectiveTaxRate": "Effective tax & contribution rate"
+      "refund": "Tax refund"
     }
   },
   "footer": {
@@ -115,19 +105,14 @@
   "compare": {
     "emptyState": "Enter an offer amount to compare take-home income.",
     "offerDetails": "Offer details",
-    "openQuick": "Calculate an offer",
     "headline": "Compare take-home pay from an offer",
     "subtitle": "Compare personal take-home from the same business revenue.",
-    "employee": "Employee",
-    "selfEmployed": "Self-Employed",
-    "mplokaki": "Block Invoice",
     "annualNetLabel": "Annual net income",
     "monthlyEquiv": "Monthly equivalent (÷12)",
     "actualPaycheck": "Actual paycheck",
     "totalTaxes": "Annual taxes & contributions",
     "effectiveTaxRate": "Effective rate",
     "defaults": "Personal take-home is shown before the new advance. The IKE has one office, distributes all available profits and pays no management fee.",
-    "goToCalculator": "Open the detailed calculator",
     "basis": "The monthly fee is used as the gross amount per paycheck for employment. This gives 14 paychecks per year for employees and 12 monthly invoices for businesses.",
     "addScenarios": "Add scenarios",
     "resultDetails": "Details",
@@ -154,19 +139,12 @@
   },
   "a11y": {
     "skipToContent": "Skip to main content",
-    "modeEmployee": "Mode: Employee",
-    "modeSelfEmployed": "Mode: Self-employed",
-    "modeMplokaki": "Mode: Block invoice",
-    "employment": "Work or business type",
     "period": "Period",
     "language": "Language",
-    "theme": "Dark mode",
-    "modeIke": "Single-member IKE mode",
-    "modePartnership": "E.E. limited partnership mode"
+    "theme": "Switch between light and dark"
   },
   "legal": {
     "lastUpdated": "Last updated 20 November 2026",
-    "backToCalculator": "Back to calculator",
     "privacy": {
       "title": "Privacy Policy",
       "whoWeAre": {

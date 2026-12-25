@@ -1,13 +1,13 @@
 /**
  * Generate static image assets (favicon PNGs + OG image).
- * Run: node scripts/gen-assets.mjs
+ * Run: pnpm assets
  */
-import sharp from "sharp";
+import sharp from 'sharp'
 
-const BRAND_INDIGO = "#4f46e5";
-const BRAND_GREEN = "#34d399";
-const WHITE = "#ffffff";
-const BG_LIGHT = "#f8fafc";
+const BRAND_INDIGO = '#4f46e5'
+const BRAND_GREEN = '#34d399'
+const WHITE = '#ffffff'
+const BG_LIGHT = '#f8fafc'
 
 // ── Apple Touch Icon (180×180) ──────────────────────────────────────────────
 const appleTouchSvg = `
@@ -16,14 +16,11 @@ const appleTouchSvg = `
   <text x="90" y="124" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
         font-weight="700" font-size="112" fill="${WHITE}">P</text>
   <circle cx="148" cy="38" r="18" fill="${BRAND_GREEN}"/>
-</svg>`;
+</svg>`
 
-await sharp(Buffer.from(appleTouchSvg))
-  .resize(180, 180)
-  .png()
-  .toFile("public/apple-touch-icon.png");
+await sharp(Buffer.from(appleTouchSvg)).resize(180, 180).png().toFile('public/apple-touch-icon.png')
 
-console.log("✓ public/apple-touch-icon.png (180×180)");
+console.log('✓ public/apple-touch-icon.png (180×180)')
 
 // ── Favicon 32×32 PNG (fallback for older browsers) ─────────────────────────
 const favicon32Svg = `
@@ -32,14 +29,11 @@ const favicon32Svg = `
   <text x="16" y="22.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
         font-weight="700" font-size="20" fill="${WHITE}">P</text>
   <circle cx="26" cy="7" r="3.5" fill="${BRAND_GREEN}"/>
-</svg>`;
+</svg>`
 
-await sharp(Buffer.from(favicon32Svg))
-  .resize(32, 32)
-  .png()
-  .toFile("public/favicon-32x32.png");
+await sharp(Buffer.from(favicon32Svg)).resize(32, 32).png().toFile('public/favicon-32x32.png')
 
-console.log("✓ public/favicon-32x32.png (32×32)");
+console.log('✓ public/favicon-32x32.png (32×32)')
 
 // ── OG Image (1200×630) ─────────────────────────────────────────────────────
 const ogSvg = `
@@ -62,36 +56,21 @@ const ogSvg = `
 
   <!-- Tagline -->
   <text x="80" y="360" font-family="system-ui, -apple-system, sans-serif"
-        font-weight="500" font-size="32" fill="#475569">Υπολογιστής Καθαρού Μισθού</text>
+        font-weight="500" font-size="32" fill="#475569">Υπολογιστής Καθαρού Εισοδήματος</text>
   <text x="80" y="408" font-family="system-ui, -apple-system, sans-serif"
         font-weight="500" font-size="32" fill="#475569">Ελλάδα 2026</text>
 
-  <!-- Subtitle pills -->
-  <rect x="80" y="456" width="168" height="40" rx="20" fill="#eef2ff"/>
-  <text x="164" y="483" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
-        font-weight="600" font-size="18" fill="${BRAND_INDIGO}">Μισθωτός</text>
-
-  <rect x="264" y="456" width="290" height="40" rx="20" fill="#eef2ff"/>
-  <text x="409" y="483" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
-        font-weight="600" font-size="18" fill="${BRAND_INDIGO}">Ελ. Επαγγελματίας</text>
-
-  <rect x="570" y="456" width="160" height="40" rx="20" fill="#eef2ff"/>
-  <text x="650" y="483" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
-        font-weight="600" font-size="18" fill="${BRAND_INDIGO}">Μπλοκάκι</text>
-
-  <!-- URL -->
+  <text x="80" y="484" font-family="system-ui, -apple-system, sans-serif"
+        font-weight="600" font-size="28" fill="${BRAND_INDIGO}">Μισθωτός · Ατομική · Μπλοκάκι · ΙΚΕ · Ε.Ε.</text>
   <text x="80" y="568" font-family="system-ui, -apple-system, sans-serif"
-        font-weight="400" font-size="22" fill="#94a3b8">pocketmath.gr</text>
+        font-weight="400" font-size="22" fill="#64748b">tsatsarisg.github.io/pocketmath</text>
 
   <!-- Green accent dot bottom-right -->
   <circle cx="1120" cy="540" r="50" fill="${BRAND_GREEN}" opacity="0.15"/>
   <circle cx="1120" cy="540" r="24" fill="${BRAND_GREEN}" opacity="0.3"/>
-</svg>`;
+</svg>`
 
-await sharp(Buffer.from(ogSvg))
-  .resize(1200, 630)
-  .png()
-  .toFile("public/og-image.png");
+await sharp(Buffer.from(ogSvg)).resize(1200, 630).png().toFile('public/og-image.png')
 
-console.log("✓ public/og-image.png (1200×630)");
-console.log("\nDone — all assets generated.");
+console.log('✓ public/og-image.png (1200×630)')
+console.log('\nDone — all assets generated.')
