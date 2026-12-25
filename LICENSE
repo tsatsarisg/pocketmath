@@ -1,8 +1,13 @@
 Copyright (c) 2026 George (tsatsarisg). All rights reserved.
 
-This software and its source code are proprietary and confidential.
-No permission is granted to any person to use, copy, modify, merge, publish,
-distribute, sublicense, or sell any part of this software, in whole or in part,
-without the prior explicit written consent of the copyright holder.
+The source code is public so that anyone can read it and check how the
+calculations work. It is not open source.
 
-Unauthorized use, reproduction, or distribution is strictly prohibited.
+No permission is granted to use, copy, modify, merge, publish, distribute,
+sublicense or sell any part of this software without the prior written consent
+of the copyright holder. This does not limit the rights that GitHub's Terms of
+Service give to its users, such as viewing and forking a public repository.
+
+Outside contributions are not accepted.
+
+Third-party packages keep their own licenses.

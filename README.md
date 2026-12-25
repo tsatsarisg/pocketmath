@@ -53,4 +53,5 @@ security policy. [SECURITY.md](SECURITY.md) has the details, the known limits an
 
 ## License
 
-The code is public to read, and all rights are reserved. See [LICENSE](LICENSE).
+The code is public to read, but it is not open source: all rights are reserved. See [LICENSE](LICENSE).
+Outside contributions are not accepted. To report a security problem, see [SECURITY.md](SECURITY.md).
