@@ -21,8 +21,8 @@ for (const file of files) {
   }
 
   // Read the final Next.js hydration payload and other inline scripts as served.
-  const hashes = new Set()
-  for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  const hashes = new Set<string>()
+  for (const [, attributes = '', body = ''] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     if (!/\ssrc\s*=/i.test(attributes) && body) {
       const hash = createHash('sha256').update(body.replace(/\r\n?/g, '\n')).digest('base64')
       hashes.add(`'sha256-${hash}'`)
