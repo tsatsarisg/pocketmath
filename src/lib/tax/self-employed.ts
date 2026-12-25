@@ -25,12 +25,10 @@ const SelfEmployedInputSchema = z.object({
   firstIncomeDeclaration: z.boolean().default(false),
 })
 
-export type SelfEmployedInput = z.input<typeof SelfEmployedInputSchema>
-
 export const minimumIncomeApplies = (yearsInBusiness: number) => yearsInBusiness > MINIMUM_INCOME_EXEMPT_YEARS
 
 /** Full-year business estimate with the applicable minimum supplied after all adjustments. */
-export function calculateSelfEmployed(input: SelfEmployedInput) {
+export function calculateSelfEmployed(input: z.input<typeof SelfEmployedInputSchema>) {
   const {
     annualRevenue,
     annualExpenses,
@@ -53,11 +51,10 @@ export function calculateSelfEmployed(input: SelfEmployedInput) {
   const annualEFKA = roundMoney(getAnnualEfka(efkaCategory) + additionalMonthlyInsurance * 12)
   const actualProfit = roundMoney(annualRevenue - annualExpenses - annualEFKA)
   const taxableIncome = Math.max(0, actualProfit, minimumTaxableIncome)
-  const taxBreakdown = calculateTax(taxableIncome, children, age)
-  const { grossTax } = taxBreakdown
+  const { grossTax, firstBracketTax } = calculateTax(taxableIncome, children, age)
   // Relief halves the actual first-bracket tax, so youth/family exemptions cannot be deducted twice.
   const isNewBusiness = yearsInBusiness <= NEW_BUSINESS_MAX_YEARS && annualRevenue <= NEW_BUSINESS_MAX_REVENUE
-  const firstYearBenefit = isNewBusiness ? roundMoney((taxBreakdown.brackets[0]?.tax ?? 0) * NEW_BUSINESS_DISCOUNT) : 0
+  const firstYearBenefit = isNewBusiness ? roundMoney(firstBracketTax * NEW_BUSINESS_DISCOUNT) : 0
   const annualTax = roundMoney(grossTax - firstYearBenefit)
   const totalTaxesAnnual = roundMoney(annualTax + annualEFKA)
   const annualNet = roundMoney(actualProfit - annualTax)
@@ -82,7 +79,6 @@ export function calculateSelfEmployed(input: SelfEmployedInput) {
     monthlyNet: roundMoney(annualNet / 12),
     netAfterPrepayment: roundMoney(annualNet - prepayment),
     effectiveTaxRate: annualRevenue > 0 ? totalTaxesAnnual / annualRevenue : 0,
-    taxBreakdown,
   }
 }
 

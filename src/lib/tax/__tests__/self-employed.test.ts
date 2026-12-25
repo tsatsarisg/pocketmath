@@ -1,296 +1,77 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { PREPAYMENT_RATE_FIRST_YEAR, PREPAYMENT_RATE_STANDARD } from '../constants'
 import { calculateSelfEmployed } from '../self-employed'
 
-// ---------------------------------------------------------------------------
-// First-year benefit: 50% off the first bracket (years 1, 2, 3)
-// ---------------------------------------------------------------------------
+const established = { annualRevenue: 30_000, yearsInBusiness: 4, minimumTaxableIncome: 0 }
 
-describe('new business relief revenue boundary', () => {
-  const base = {
-    annualRevenue: 10000,
-    annualExpenses: 0,
-    efkaCategory: '1st' as const,
-    age: 35,
-    yearsInBusiness: 1,
-  }
-  it('halves the actual first-bracket tax at revenue 10000', () => {
-    const result = calculateSelfEmployed(base)
-    expect(result.firstYearBenefit).toBe(309.19)
-    expect(result.annualTax).toBe(309.18)
+describe('sole proprietor in tax year 2026', () => {
+  it('deducts EFKA, then shows the new tax advance separately', () => {
+    const result = calculateSelfEmployed(established)
+    expect(result).toMatchObject({
+      annualEFKA: 3_129.24,
+      actualProfit: 26_870.76,
+      taxableIncome: 26_870.76,
+      grossTax: 4_686.4,
+      firstYearBenefit: 0,
+      annualTax: 4_686.4,
+      totalTaxesAnnual: 7_815.64,
+      annualNet: 22_184.36,
+      monthlyNet: 1_848.7,
+      prepayment: 2_577.52,
+      totalTaxWithPrepayment: 7_263.92,
+      netAfterPrepayment: 19_606.84,
+    })
+    expect(result.effectiveTaxRate).toBeCloseTo(7_815.64 / 30_000, 10)
   })
-  it('excludes revenue above 10000 even when expenses reduce profit', () => {
-    expect(
-      calculateSelfEmployed({
-        ...base,
-        annualRevenue: 10000.01,
-        annualExpenses: 5000,
-      }).firstYearBenefit,
-    ).toBe(0)
+
+  it('halves the advance for the first declaration', () => {
+    expect(calculateSelfEmployed({ ...established, firstIncomeDeclaration: true }).prepayment).toBe(1_288.76)
   })
-  it('applies through year three only', () => {
-    expect(calculateSelfEmployed({ ...base, yearsInBusiness: 3 }).firstYearBenefit).toBe(309.19)
-    expect(
-      calculateSelfEmployed({
-        ...base,
-        yearsInBusiness: 4,
-        minimumTaxableIncome: 0,
-      }).firstYearBenefit,
-    ).toBe(0)
+
+  it('deducts expenses and the chosen EFKA category', () => {
+    expect(calculateSelfEmployed({ ...established, annualExpenses: 5_000 })).toMatchObject({
+      taxableIncome: 21_870.76,
+      annualTax: 3_386.4,
+      annualNet: 18_484.36,
+    })
+    expect(calculateSelfEmployed({ ...established, efkaCategory: '6th' }).taxableIncome).toBe(21_769.56)
   })
-  it('does not double-count youth or large-family exemptions', () => {
-    expect(calculateSelfEmployed({ ...base, age: 25 }).firstYearBenefit).toBe(0)
-    expect(calculateSelfEmployed({ ...base, children: 4 }).annualTax).toBe(0)
+
+  it('keeps a loss without taxing it', () => {
+    expect(calculateSelfEmployed({ ...established, annualRevenue: 10_000, annualExpenses: 50_000 })).toMatchObject({
+      taxableIncome: 0,
+      annualTax: 0,
+      annualNet: -43_129.24,
+    })
+  })
+
+  it.each([
+    [0, 5_500],
+    [4, 1_800],
+    [6, 1_400],
+  ])('has the family rates but no tax credit: %d children', (children, expected) => {
+    expect(calculateSelfEmployed({ ...established, annualRevenue: 33_129.24, children }).annualTax).toBe(expected)
   })
 })
 
-// // No first-year benefit: year 4+ — full standard tax
-// ---------------------------------------------------------------------------
+describe('new business relief', () => {
+  const young = { annualRevenue: 10_000, yearsInBusiness: 1 }
 
-describe('calculateSelfEmployed — no first-year benefit (yearsInBusiness >= 4)', () => {
-  it('year 4: firstYearBenefit = 0', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.firstYearBenefit).toBe(0)
-  })
-
-  it('year 4: annualTax equals grossTax exactly (no benefit applied)', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.annualTax).toBe(result.grossTax)
-  })
-})
-
-// ---------------------------------------------------------------------------
-// Prepayment rates
-// ---------------------------------------------------------------------------
-
-describe('calculateSelfEmployed — prepayment rates', () => {
-  it('year 1: prepaymentRate = 27.5% (50% discount on standard 55%)', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 1,
-      firstIncomeDeclaration: true,
-    })
-    expect(result.prepaymentRate).toBe(PREPAYMENT_RATE_FIRST_YEAR)
-  })
-
-  it('year 2: prepaymentRate = 55%', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 2,
-    })
-    expect(result.prepaymentRate).toBe(PREPAYMENT_RATE_STANDARD)
-  })
-
-  it('year 4: prepaymentRate = 55%', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.prepaymentRate).toBe(PREPAYMENT_RATE_STANDARD)
-  })
-
-  it('prepayment = annualTax × prepaymentRate', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 2,
-    })
-    expect(result.prepayment).toBeCloseTo(result.annualTax * PREPAYMENT_RATE_STANDARD, 2)
-  })
-
-  it('totalTaxWithPrepayment = annualTax + prepayment', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.totalTaxWithPrepayment).toBeCloseTo(result.annualTax + result.prepayment, 2)
-  })
-})
-
-// ---------------------------------------------------------------------------
-// EFKA deducted from taxable income
-// ---------------------------------------------------------------------------
-
-describe('calculateSelfEmployed — EFKA reduces taxable income', () => {
-  it('annualEFKA = category.monthly × 12', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    // 1st category: monthly = 260.77 → annual = round(260.77*12*100)/100 = 3129.24
-    expect(result.annualEFKA).toBeCloseTo(260.77 * 12, 2)
-  })
-
-  it('taxableIncome = annualRevenue − annualExpenses − annualEFKA', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.taxableIncome).toBeCloseTo(result.annualRevenue - result.annualExpenses - result.annualEFKA, 2)
-  })
-
-  it('a higher EFKA category produces lower taxable income and lower tax', () => {
-    const base = {
-      annualRevenue: 50_000,
-      annualExpenses: 0,
-      age: 35,
-      yearsInBusiness: 4,
-    }
-    const cat1st = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      ...base,
-      efkaCategory: '1st',
-    })
-    const cat6th = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      ...base,
-      efkaCategory: '6th',
-    })
-    expect(cat6th.annualEFKA).toBeGreaterThan(cat1st.annualEFKA)
-    expect(cat6th.taxableIncome).toBeLessThan(cat1st.taxableIncome)
-    expect(cat6th.annualTax).toBeLessThan(cat1st.annualTax)
-  })
-})
-
-// ---------------------------------------------------------------------------
-// Expenses deducted correctly
-// ---------------------------------------------------------------------------
-
-describe('calculateSelfEmployed — expense deductions', () => {
-  it('expenses reduce taxable income: taxable = revenue − expenses − EFKA', () => {
-    const withExpenses = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 5_000,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    const noExpenses = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(withExpenses.taxableIncome).toBeCloseTo(noExpenses.taxableIncome - 5_000, 2)
-  })
-
-  it('expenses large enough to produce zero taxable income are clamped at 0', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 10_000,
-      annualExpenses: 50_000,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.taxableIncome).toBe(0)
-    expect(result.annualTax).toBe(0)
-  })
-
-  it('annualNet accounts for expenses: net = revenue − expenses − EFKA − tax', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 3_000,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.annualNet).toBeCloseTo(
-      result.annualRevenue - result.annualExpenses - result.annualEFKA - result.annualTax,
-      2,
+  it('halves the first-bracket tax up to a revenue of €10,000', () => {
+    expect(calculateSelfEmployed(young)).toMatchObject({ firstYearBenefit: 309.19, annualTax: 309.18 })
+    // Expenses that reduce the profit do not bring the relief back.
+    expect(calculateSelfEmployed({ ...young, annualRevenue: 10_000.01, annualExpenses: 5_000 }).firstYearBenefit).toBe(
+      0,
     )
   })
-})
 
-// ---------------------------------------------------------------------------
-// Family brackets apply without the employee tax credit.
-describe('business family brackets', () => {
-  it('applies children reductions but no Article 16 credit', () => {
-    const base = {
-      annualRevenue: 33129.24,
-      annualExpenses: 0,
-      efkaCategory: '1st' as const,
-      age: 35,
-      yearsInBusiness: 4,
-      minimumTaxableIncome: 0,
-    }
-    expect(calculateSelfEmployed({ ...base, children: 0 }).annualTax).toBe(5500)
-    expect(calculateSelfEmployed({ ...base, children: 4 }).annualTax).toBe(1800)
-    expect(calculateSelfEmployed({ ...base, children: 6 }).annualTax).toBe(1400)
-  })
-})
-
-// // annualNet and monthlyNet
-// ---------------------------------------------------------------------------
-
-describe('calculateSelfEmployed — net income', () => {
-  it('monthlyNet = annualNet / 12', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.monthlyNet).toBeCloseTo(result.annualNet / 12, 2)
+  it('applies through year three only', () => {
+    expect(calculateSelfEmployed({ ...young, yearsInBusiness: 3 }).firstYearBenefit).toBe(309.19)
+    expect(calculateSelfEmployed({ ...established, annualRevenue: 10_000 }).firstYearBenefit).toBe(0)
   })
 
-  it('annualNet is lower than annualRevenue (deductions exist)', () => {
-    const result = calculateSelfEmployed({
-      minimumTaxableIncome: 0,
-      annualRevenue: 30_000,
-      annualExpenses: 0,
-      efkaCategory: '1st',
-      age: 35,
-      yearsInBusiness: 4,
-    })
-    expect(result.annualNet).toBeLessThan(result.annualRevenue)
+  it('does not double-count youth or large-family exemptions', () => {
+    expect(calculateSelfEmployed({ ...young, age: 25 }).firstYearBenefit).toBe(0)
+    expect(calculateSelfEmployed({ ...young, children: 4 }).annualTax).toBe(0)
   })
 })
