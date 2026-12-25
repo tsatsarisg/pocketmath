@@ -22,10 +22,8 @@ const IkeInputSchema = z.object({
   distributionPercent: AmountSchema.max(100).default(100),
 })
 
-export type IkeInput = z.input<typeof IkeInputSchema>
-
 /** Full-year estimate for a sole owner-manager who takes dividends only. */
-export function calculateIke(input: IkeInput) {
+export function calculateIke(input: z.input<typeof IkeInputSchema>) {
   const {
     annualRevenue,
     annualExpenses,
@@ -70,7 +68,6 @@ export function calculateIke(input: IkeInput) {
     legalReserve,
     grossDividend,
     dividendTax,
-    netDividend,
     retainedProfit,
     operatingShortfall,
     totalTaxesAnnual,

@@ -9,20 +9,6 @@ import {
 } from './constants'
 import { roundMoney } from './money'
 
-interface TaxedBracket {
-  from: number
-  to: number
-  rate: number
-  taxable: number
-  tax: number
-}
-
-export interface CalculateTaxResult {
-  grossTax: number
-  effectiveRate: number
-  brackets: TaxedBracket[]
-}
-
 /** Article 15 scale, including family and youth rates, also applies to business profits. */
 function buildBrackets(children: number, age: number): TaxBracket[] {
   return STANDARD_BRACKETS.map((bracket, index) => {
@@ -46,23 +32,13 @@ function buildBrackets(children: number, age: number): TaxBracket[] {
 }
 
 /** Progressive income tax before Article 16 credits and new-business relief. */
-export function calculateTax(income: number, children = 0, age = 35): CalculateTaxResult {
-  if (income <= 0) {
-    return { grossTax: 0, effectiveRate: 0, brackets: [] }
+export function calculateTax(income: number, children: number, age: number) {
+  const taxes = buildBrackets(children, age).map(({ limit, rate }, index) => {
+    const from = STANDARD_BRACKETS[index - 1]?.limit ?? 0
+    return roundMoney(Math.max(0, Math.min(income, limit) - from) * rate)
+  })
+  return {
+    grossTax: roundMoney(taxes.reduce((sum, tax) => sum + tax, 0)),
+    firstBracketTax: taxes[0] ?? 0,
   }
-
-  const brackets: TaxedBracket[] = []
-  let from = 0
-  for (const { limit, rate } of buildBrackets(children, age)) {
-    if (income <= from) {
-      break
-    }
-    const to = Math.min(income, limit)
-    const taxable = to - from
-    brackets.push({ from, to, rate, taxable, tax: roundMoney(taxable * rate) })
-    from = limit
-  }
-
-  const grossTax = roundMoney(brackets.reduce((sum, { tax }) => sum + tax, 0))
-  return { grossTax, effectiveRate: grossTax / income, brackets }
 }

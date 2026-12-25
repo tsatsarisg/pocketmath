@@ -17,7 +17,6 @@ pnpm dev           # http://localhost:3000/pocketmath
 pnpm check         # Types, lint, formatting, unit tests and the production build
 pnpm test:e2e      # Browser and accessibility tests on Apple screen sizes, after `pnpm build`
 pnpm preview       # Serves the built site as GitHub Pages does
-pnpm assets        # Redraws the PNG icons and the social image
 ```
 
 The first browser test run needs `pnpm exec playwright install webkit chromium`.

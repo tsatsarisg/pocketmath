@@ -11,10 +11,8 @@ const EmployeeInputSchema = z.object({
   age: AgeSchema,
 })
 
-export type EmployeeInput = z.input<typeof EmployeeInputSchema>
-
 /** A private-sector employee with standard coverage (KPK 101) and 14 salaries a year. */
-export function calculateEmployee(input: EmployeeInput) {
+export function calculateEmployee(input: z.input<typeof EmployeeInputSchema>) {
   const { monthlyGross, children, age } = EmployeeInputSchema.parse(input)
   const annualGross = roundMoney(monthlyGross * SALARY_MONTHS)
 
@@ -24,8 +22,7 @@ export function calculateEmployee(input: EmployeeInput) {
   const employerAnnualSS = roundMoney(insuredAnnual * EMPLOYER_SS_RATE)
 
   const taxableIncome = roundMoney(annualGross - annualEmployeeSS)
-  const taxBreakdown = calculateTax(taxableIncome, children, age)
-  const { grossTax } = taxBreakdown
+  const { grossTax } = calculateTax(taxableIncome, children, age)
   const credit = Math.min(grossTax, taxCredit(taxableIncome, children))
   const annualTax = roundMoney(grossTax - credit)
   const totalTaxesAnnual = roundMoney(annualTax + annualEmployeeSS)
@@ -42,10 +39,8 @@ export function calculateEmployee(input: EmployeeInput) {
     totalTaxesAnnual,
     annualNet,
     monthlyNet: roundMoney(annualNet / SALARY_MONTHS),
-    employerAnnualSS,
     employerTotalCost: roundMoney(annualGross + employerAnnualSS),
     effectiveTaxRate: annualGross > 0 ? totalTaxesAnnual / annualGross : 0,
-    taxBreakdown,
   }
 }
 

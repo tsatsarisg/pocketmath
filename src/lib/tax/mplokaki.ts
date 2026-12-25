@@ -22,10 +22,8 @@ const MplokakiInputSchema = z.object({
   age: AgeSchema,
 })
 
-export type MplokakiInput = z.input<typeof MplokakiInputSchema>
-
 /** Confirmed Article 12(2)(f) tax treatment; insurance eligibility is independent. */
-export function calculateMplokaki(input: MplokakiInput) {
+export function calculateMplokaki(input: z.input<typeof MplokakiInputSchema>) {
   const { annualGrossInvoiced, efkaCategory, insurance, annualWithheld, children, age } =
     MplokakiInputSchema.parse(input)
   const annualEFKA = roundMoney(
@@ -35,8 +33,7 @@ export function calculateMplokaki(input: MplokakiInput) {
   )
 
   const taxableIncome = Math.max(0, roundMoney(annualGrossInvoiced - annualEFKA))
-  const taxBreakdown = calculateTax(taxableIncome, children, age)
-  const { grossTax } = taxBreakdown
+  const { grossTax } = calculateTax(taxableIncome, children, age)
   const credit = Math.min(grossTax, taxCredit(taxableIncome, children))
   const annualTax = roundMoney(grossTax - credit)
   const totalTaxesAnnual = roundMoney(annualTax + annualEFKA)
@@ -59,7 +56,6 @@ export function calculateMplokaki(input: MplokakiInput) {
     annualNet,
     monthlyNet: roundMoney(annualNet / 12),
     effectiveTaxRate: annualGrossInvoiced > 0 ? totalTaxesAnnual / annualGrossInvoiced : 0,
-    taxBreakdown,
   }
 }
 

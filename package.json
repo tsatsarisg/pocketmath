@@ -28,8 +28,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
-    "assets": "node scripts/gen-assets.ts"
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
   },
   "dependencies": {
     "clsx": "2.1.1",
@@ -52,7 +51,6 @@
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
-    "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",
