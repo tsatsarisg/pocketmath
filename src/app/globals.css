@@ -1,211 +1,350 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "@fontsource-variable/geist";
-/* Base UI state variants used by the local UI components. */
-@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
-@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
-@custom-variant data-disabled (&:where([data-disabled="true"], [data-disabled]:not([data-disabled="false"])));
-@custom-variant data-active (&:where([data-state="active"], [data-active]:not([data-active="false"])));
-@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@import 'tailwindcss';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+}
 
-@theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
-  /* Net accent — semantic color for the "Καθαρά" hero card */
-  --color-net-accent: var(--net-accent);
-  --color-net-accent-muted: var(--net-accent-muted);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+/* Each colour has its light and dark value in one place. Tailwind makes `bg-surface`, `text-muted` and so on from these. */
+@theme static {
+  --font-sans: system-ui, sans-serif;
+
+  --color-page: light-dark(#eef2f8, #0b0f17);
+  --color-surface: light-dark(#ffffff, #171c27);
+  --color-ink: light-dark(#10151f, #f1f4f9);
+  --color-muted: light-dark(#535c6b, #a9b2c1);
+  /* Stays lighter than typed text, also with Increase Contrast. */
+  --color-example: light-dark(#535c6b, #a9b2c1);
+  --color-line: light-dark(#dde3ec, #2b3240);
+  --color-field-line: light-dark(#808998, #6d7788);
+  --color-tint: light-dark(rgb(60 90 150 / 7%), rgb(170 195 245 / 8%));
+  --color-accent: light-dark(#1f5fd6, #7fb0ff);
+  --color-good: light-dark(#0a6b45, #6fe0ac);
+  --color-danger: light-dark(#c02234, #ff8a93);
+
+  /* Small text stays readable when someone picks a smaller text size on iPhone or iPad. */
+  --text-xs: max(0.75rem, 11px);
+  --text-sm: max(0.875rem, 12px);
+
+  --radius-card: 1.75rem;
+  --radius-field: 1rem;
+  --shadow-card: 0 1px 2px light-dark(rgb(30 50 90 / 6%), transparent);
 }
 
 :root {
-  /* Light theme — clean off-white with indigo-blue accent */
-  --background: oklch(0.972 0.008 250);
-  --panel-shadow: oklch(0.38 0.06 254 / 28%);
-  --foreground: oklch(0.175 0.025 250);
-  --card: oklch(1 0.002 247);
-  --card-foreground: oklch(0.175 0.025 250);
-  --popover: oklch(1 0.002 247);
-  --popover-foreground: oklch(0.175 0.025 250);
-  --primary: oklch(0.535 0.18 258);
-  --primary-foreground: oklch(0.99 0.003 247);
-  --secondary: oklch(0.95 0.012 245);
-  --secondary-foreground: oklch(0.29 0.025 250);
-  --muted: oklch(0.945 0.01 245);
-  --muted-foreground: oklch(0.49 0.02 248);
-  --accent: oklch(0.93 0.03 250);
-  --accent-foreground: oklch(0.23 0.028 250);
-  --destructive: oklch(0.545 0.22 22);
-  --border: oklch(0.885 0.014 248);
-  --input: oklch(0.78 0.023 248);
-  --ring: oklch(0.535 0.18 258);
-  --net-accent: oklch(0.51 0.155 162);
-  --net-accent-muted: oklch(0.96 0.042 162);
-  --chart-1: oklch(0.535 0.18 258);
-  --chart-2: oklch(0.62 0.14 210);
-  --chart-3: oklch(0.71 0.09 185);
-  --chart-4: oklch(0.82 0.05 220);
-  --chart-5: oklch(0.41 0.1 258);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.972 0.006 247);
-  --sidebar-foreground: oklch(0.175 0.025 250);
-  --sidebar-primary: oklch(0.535 0.18 258);
-  --sidebar-primary-foreground: oklch(0.99 0.003 247);
-  --sidebar-accent: oklch(0.93 0.03 250);
-  --sidebar-accent-foreground: oklch(0.23 0.028 250);
-  --sidebar-border: oklch(0.885 0.014 248);
-  --sidebar-ring: oklch(0.535 0.18 258);
+  color-scheme: light dark;
+
+  --glass-fill: light-dark(rgb(255 255 255 / 70%), rgb(34 42 58 / 70%));
+  --glass-edge: light-dark(rgb(255 255 255 / 85%), rgb(255 255 255 / 14%));
+  --glass-shine: light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 26%));
+  --glass-lens: light-dark(rgb(255 255 255 / 88%), rgb(255 255 255 / 15%));
+  --glass-shadow: light-dark(rgb(25 45 90 / 20%), rgb(0 0 0 / 55%));
+  --glass-blur: blur(22px) saturate(190%);
+
+  --ease-glide: cubic-bezier(0, 0.55, 0.45, 1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-fill: var(--color-surface);
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --color-muted: var(--color-ink);
+    --color-field-line: light-dark(#4a5364, #b9c2d0);
+    --color-line: var(--color-field-line);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass-fill: var(--color-surface);
+    --glass-edge: var(--color-field-line);
+    --glass-blur: none;
+  }
 }
 
-.dark {
-  /* Dark theme — deep navy/slate with matching indigo-blue accent */
-  --background: oklch(0.158 0.026 252);
-  --panel-shadow: oklch(0.06 0.02 252 / 80%);
-  --foreground: oklch(0.93 0.01 248);
-  --card: oklch(0.211 0.028 252);
-  --card-foreground: oklch(0.93 0.01 248);
-  --popover: oklch(0.195 0.022 252);
-  --popover-foreground: oklch(0.93 0.01 248);
-  --primary: oklch(0.645 0.18 258);
-  --primary-foreground: oklch(0.155 0.022 252);
-  --net-accent: oklch(0.79 0.135 162);
-  --net-accent-muted: oklch(0.26 0.067 167);
-  --secondary: oklch(0.23 0.022 252);
-  --secondary-foreground: oklch(0.89 0.01 248);
-  --muted: oklch(0.23 0.018 252);
-  --muted-foreground: oklch(0.72 0.024 248);
-  --accent: oklch(0.255 0.03 252);
-  --accent-foreground: oklch(0.89 0.01 248);
-  --destructive: oklch(0.64 0.2 22);
-  --border: oklch(1 0.008 248 / 11%);
-  --input: oklch(0.448 0.038 252);
-  --ring: oklch(0.645 0.18 258);
-  --chart-1: oklch(0.645 0.18 258);
-  --chart-2: oklch(0.59 0.12 210);
-  --chart-3: oklch(0.51 0.07 185);
-  --chart-4: oklch(0.38 0.04 248);
-  --chart-5: oklch(0.76 0.13 258);
-  --sidebar: oklch(0.195 0.022 252);
-  --sidebar-foreground: oklch(0.93 0.01 248);
-  --sidebar-primary: oklch(0.645 0.18 258);
-  --sidebar-primary-foreground: oklch(0.93 0.01 248);
-  --sidebar-accent: oklch(0.255 0.03 252);
-  --sidebar-accent-foreground: oklch(0.89 0.01 248);
-  --sidebar-border: oklch(1 0.008 248 / 11%);
-  --sidebar-ring: oklch(0.645 0.18 258);
+/* Glass is for what floats over the page: the bars and the lens. Content sits on solid cards, so it stays easy to read. */
+@utility glass {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -6px 12px -8px var(--glass-shine),
+    0 12px 32px -12px var(--glass-shadow),
+    0 2px 8px -3px var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 @layer base {
-  @font-face {
-    font-family: "Geist Variable";
-    font-display: swap;
+  :root {
+    background: var(--color-page);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Keeps focused controls clear of the floating bars. */
+    scroll-padding-block: 6rem;
   }
-  * {
-    @apply border-border outline-ring/50;
+  /* On iPhone and iPad this follows the text size chosen in Settings. */
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      font: -apple-system-body;
+    }
   }
   body {
-    @apply bg-background text-foreground;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100svh;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
-  html {
-    @apply font-sans scroll-pt-4;
-    color-scheme: light;
+  /* Soft colour behind the page gives the glass something to bend. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(50rem 26rem at 8% -6%, light-dark(rgb(86 140 255 / 30%), rgb(64 116 255 / 26%)), transparent 70%),
+      radial-gradient(
+        40rem 24rem at 100% 4%,
+        light-dark(rgb(64 205 160 / 24%), rgb(38 176 130 / 18%)),
+        transparent 70%
+      ),
+      radial-gradient(
+        44rem 26rem at 60% 108%,
+        light-dark(rgb(120 130 255 / 22%), rgb(96 90 230 / 20%)),
+        transparent 70%
+      );
   }
-  html.dark {
-    color-scheme: dark;
-  }
-}
-
-@keyframes number-pop {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.03);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.number-pop {
-  animation: number-pop 300ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  .calculator-layout {
-    @apply grid min-w-0 items-start gap-4 lg:grid-cols-2 lg:gap-6;
+  .shell {
+    inline-size: min(70rem, 100% - 2 * max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)));
+    margin-inline: auto;
+  }
+  .text-link {
+    @apply inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .pressable {
+    @apply cursor-pointer touch-manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .skip-link {
+    @apply fixed top-3 left-3 z-20 flex min-h-11 items-center rounded-full px-5 font-semibold;
+
+    &:not(:focus) {
+      clip-path: inset(50%);
+    }
   }
 
-  .calculator-panel {
-    @apply min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-[0_14px_36px_-24px_var(--panel-shadow)] sm:p-6;
+  /* Text fields and selects. 16px or more, so Safari does not zoom in on focus. */
+  .control {
+    @apply min-h-12 w-full min-w-0 rounded-field border border-field-line bg-surface px-3.5 text-[max(1rem,16px)] text-ink placeholder:text-example;
+
+    &[aria-invalid='true'] {
+      border-color: var(--color-danger);
+    }
   }
 
-  .calculator-panel-title {
-    @apply flex items-center gap-2.5 text-base font-semibold tracking-tight sm:text-lg;
+  .switch {
+    @apply relative h-8 w-13 shrink-0 cursor-pointer appearance-none rounded-full bg-field-line;
+
+    &::before {
+      content: '';
+      @apply absolute top-0.5 left-0.5 size-7 rounded-full bg-white shadow-sm;
+    }
+    &:checked {
+      background: light-dark(#0f8a59, #2ea56f);
+
+      &::before {
+        translate: 1.25rem 0;
+      }
+    }
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
   }
 
-  .calculator-panel-title > svg {
-    @apply size-4 shrink-0 text-primary;
+  /* The main result. */
+  .stat-main {
+    background: linear-gradient(150deg, light-dark(#d6f5e6, #12382b), light-dark(#e3f3fb, #14303a));
+    box-shadow: inset 0 1px 0 var(--glass-shine);
   }
 
-  .calculator-action {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:border-primary/45 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring;
+  /* A row of equal choices with a glass lens behind the selected one. Set --count and --selected on it. */
+  .lens-track {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-block: var(--inset);
+      inset-inline-start: var(--inset);
+      inline-size: calc((100% - 2 * var(--inset)) / var(--count));
+      border-radius: 999px;
+      background: var(--glass-lens);
+      box-shadow:
+        inset 0 1px 0 var(--glass-shine),
+        0 2px 8px -2px var(--glass-shadow);
+      translate: calc(var(--selected) * 100%) 0;
+    }
   }
 
-  .form-control {
-    @apply min-h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3.5 text-base leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground/75 hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30;
+  .segments {
+    --inset: 2px;
+    @apply grid auto-cols-fr grid-flow-col rounded-full bg-tint p-(--inset);
+  }
+  .segment {
+    @apply relative grid min-h-11 min-w-11 place-items-center rounded-full px-3 text-center text-sm leading-tight font-semibold text-muted has-checked:text-ink;
+
+    & input {
+      @apply absolute inset-0 cursor-pointer appearance-none rounded-full;
+    }
+    @media (forced-colors: active) {
+      &:has(:checked) {
+        text-decoration: underline;
+      }
+    }
   }
 
-  .results-placeholder {
-    background-color: var(--background);
-    background-image: radial-gradient(var(--border) 1px, transparent 1px);
-    background-size: 16px 16px;
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0
+      max(0.75rem, env(safe-area-inset-left));
+
+    @media print {
+      display: none;
+    }
+  }
+  .site-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding: 0.25rem 0.375rem 0.25rem 1.125rem;
+
+    /* The glass is on ::before: on the bar itself it would trap the phone tab bar, which is fixed to the screen. */
+    &::before {
+      content: '';
+      @apply glass absolute inset-0 -z-1 rounded-full;
+    }
+  }
+  .tabs {
+    --inset: 0px;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
+  .tab {
+    @apply grid min-h-11 place-items-center rounded-full px-5 text-sm font-semibold text-muted hover:text-ink aria-[current]:text-ink;
+
+    & svg {
+      display: none;
+    }
+    @media (forced-colors: active) {
+      &[aria-current] {
+        text-decoration: underline;
+      }
+    }
+  }
+  @media (width >= 48rem) {
+    .tabs {
+      margin-inline-start: auto;
+    }
+  }
+  @media (width < 48rem) {
+    .tabs {
+      --inset: 5px;
+      @apply glass;
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: max(1rem, env(safe-area-inset-bottom));
+      inline-size: min(19rem, 100% - 1.5rem);
+      margin-inline: auto;
+      padding: var(--inset);
+      border-radius: 999px;
+    }
+    .tab {
+      min-block-size: 3.25rem;
+      align-content: center;
+      gap: 3px;
+      /* Fixed, as in Apple’s tab bars. */
+      font-size: 11px;
+      line-height: 1.2;
+
+      & svg {
+        display: block;
+        inline-size: 1.375rem;
+        block-size: 1.375rem;
+      }
+    }
+    /* Leaves room for the tab bar at the end of the page. */
+    body {
+      padding-block-end: calc(6rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Folding sections open to their height where the browser can animate it, and at once elsewhere. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        block-size: 0;
+        overflow-y: clip;
+        opacity: 0;
+        transition:
+          block-size 240ms ease-in-out,
+          opacity 240ms ease-in-out,
+          content-visibility 240ms allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lens-track::before {
+      transition: translate 350ms var(--ease-glide);
+    }
+    .switch,
+    .switch::before {
+      transition: 200ms var(--ease-glide);
+      transition-property: translate, background-color;
+    }
+    .pressable {
+      transition: scale 200ms var(--ease-glide);
+
+      &:active {
+        scale: 0.97;
+      }
+    }
   }
 }

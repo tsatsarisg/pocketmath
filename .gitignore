@@ -23,6 +23,8 @@ tsconfig.tsbuildinfo
 
 # Testing
 coverage
+test-results
+playwright-report
 .nyc_output
 
 # Environment variables
@@ -33,6 +35,7 @@ coverage
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea
 *.suo
 *.ntvs*
@@ -52,10 +55,6 @@ Desktop.ini
 
 # Claude Code local config
 .claude/
-
-# Prettier cache
-.prettier-cache
-.prettiercache
 
 # Cache directories
 .cache

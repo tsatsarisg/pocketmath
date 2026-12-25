@@ -1,61 +1,47 @@
 name: Deploy to GitHub Pages
 
+# Needs Settings > Pages > Build and deployment > Source set to "GitHub Actions".
 on:
   push:
     branches: [main]
+  # Adds a "Run workflow" button in the Actions tab.
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
-# Only one Pages deploy at a time; let an in-progress run finish.
+# One deployment at a time, and a running one is left to finish.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
   build:
-    permissions:
-      contents: read
-      pages: read
-    runs-on: ubuntu-latest
+    name: Check, build and upload
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Validate source
-        run: |
-          pnpm check
-          pnpm audit --audit-level high
-
-      - name: Build static export
-        run: pnpm build:pages
-
-      - uses: actions/configure-pages@v6
-
-      - uses: actions/upload-pages-artifact@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: out
 
   deploy:
+    name: Deploy
     if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
-    needs: build
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

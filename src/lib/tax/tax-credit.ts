@@ -3,14 +3,14 @@ import {
   TAX_CREDIT_EXTRA_PER_CHILD,
   TAX_CREDIT_PHASE_OUT_THRESHOLD,
   TAX_CREDIT_PHASE_OUT_PER_1000,
-} from "./constants";
+} from './constants'
 
 /** Article 16 base credit, before the income taper and liability cap. */
 function getBaseCredit(children: number): number {
   if (children <= 5) {
-    return TAX_CREDIT_BASE[children] ?? 777;
+    return TAX_CREDIT_BASE[children] ?? 777
   }
-  return TAX_CREDIT_BASE[5] + (children - 5) * TAX_CREDIT_EXTRA_PER_CHILD;
+  return TAX_CREDIT_BASE[5] + (children - 5) * TAX_CREDIT_EXTRA_PER_CHILD
 }
 
 /**
@@ -26,15 +26,15 @@ function getBaseCredit(children: number): number {
  * @returns The applicable tax credit in EUR
  */
 export function taxCredit(taxableIncome: number, children = 0): number {
-  const base = getBaseCredit(children);
+  const base = getBaseCredit(children)
 
   // Phase-out does NOT apply for 5+ children
   if (children >= 5 || taxableIncome <= TAX_CREDIT_PHASE_OUT_THRESHOLD) {
-    return base;
+    return base
   }
 
-  const excess = taxableIncome - TAX_CREDIT_PHASE_OUT_THRESHOLD;
-  const reduction = (excess / 1_000) * TAX_CREDIT_PHASE_OUT_PER_1000;
+  const excess = taxableIncome - TAX_CREDIT_PHASE_OUT_THRESHOLD
+  const reduction = (excess / 1_000) * TAX_CREDIT_PHASE_OUT_PER_1000
 
-  return Math.max(0, Math.round((base - reduction) * 100) / 100);
+  return Math.max(0, Math.round((base - reduction) * 100) / 100)
 }

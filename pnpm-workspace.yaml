@@ -1,44 +1,49 @@
 engineStrict: true
+
+# https://pnpm.io/supply-chain-security
+# pnpm 11+ reads install settings here, not in .npmrc.
+
+# Pin additions exactly and enforce peer compatibility.
+savePrefix: ''
 strictPeerDependencies: true
 autoInstallPeers: false
+resolutionMode: highest
 
-# React Hooks rules run inside Oxlint's JS plugin host, which needs no ESLint runtime.
-peerDependencyRules:
-  ignoreMissing:
-    - eslint
-
-# ── Supply-chain hardening (https://pnpm.io/supply-chain-security) ──
-# Single source of truth — the old .npmrc allowlist was merged in here.
-
-# Refuse any version published to the registry less than 7 days ago,
-# giving the ecosystem time to detect and unpublish malicious releases
-# (the 2026-08-04 keyv/Shai-Hulud attack was flagged within hours).
-minimumReleaseAge: 10080
-
-# Dependency lifecycle scripts (postinstall etc.) are blocked. Every
-# entry below was audited and none is required, so all are false:
-#   esbuild    → swaps its JS shim for the native binary; a startup
-#                optimization only — falls back to @esbuild/* packages
-#   @swc/core  → binding check/download, unneeded when the platform
-#                package (@swc/core-darwin-arm64 etc.) is present
-#   sharp      → install/check.js only matters when no prebuilt binary
-#                exists; darwin-arm64 and linux-x64 (CI) get prebuilds
-#                via @img/* optional dependencies
+# Block lifecycle scripts, including root install hooks. Known native packages
+# use prebuilt binaries on the supported macOS/Linux platforms.
+ignoreScripts: true
+strictDepBuilds: true
 allowBuilds:
-  "@swc/core": false
-  esbuild: false
   sharp: false
+sideEffectsCache: false
 
-# `pnpm add` saves exact versions — no ^/~ ranges in package.json.
-savePrefix: ""
-
-# Transitive dependencies must resolve from the registry — never from
-# git/tarball/URL sources injected by a compromised intermediate.
+# Quarantine new releases for seven days; fail rather than falling back to
+# younger releases or accepting registry metadata without publication dates.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
 blockExoticSubdeps: true
-
-# Refuse a version published with weaker provenance than the previous
-# release (a common account-takeover signature). Versions older than a
-# year (pre-provenance era) are exempt — takeovers are caught within
-# days, not months.
 trustPolicy: no-downgrade
+# Preserve compatibility for legacy releases (for example semver 6.3.1).
+# This is the project's existing one-year exception, not an age exemption
+# for newly published versions; integrity and vulnerability checks still apply.
 trustPolicyIgnoreAfter: 525600
+trustLockfile: false
+
+# Check downloaded/stored content and require HTTPS certificate verification.
+strictSsl: true
+verifyStoreIntegrity: true
+strictStorePkgContentCheck: true
+
+# Running a project command must not silently perform an install.
+verifyDepsBeforeRun: error
+
+# Report all known vulnerabilities; no advisory exclusions.
+audit:
+  level: low
+
+# The React Hooks rules run inside Oxlint, which needs no ESLint.
+overrides:
+  'eslint-plugin-react-hooks>eslint:peer': '-'
+  # Patched version of a build-time dependency (GHSA-rfgr-cjwv-66j6). Remove once Babel updates.
+  'semver@6': 6.3.2

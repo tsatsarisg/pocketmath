@@ -1,42 +1,39 @@
-import { calculateEmployee } from "./employee";
-import { calculateSelfEmployed } from "./self-employed";
-import { calculateMplokaki } from "./mplokaki";
-import { calculateIke, type IkeHeadOfficeLevy } from "./ike";
-import { calculatePartnership, type PartnershipInput } from "./partnership";
-import type { EfkaCategoryId } from "./types";
+import { calculateEmployee } from './employee'
+import { calculateIke, type IkeHeadOfficeLevy } from './ike'
+import { calculateMplokaki } from './mplokaki'
+import { calculatePartnership, type PartnershipInput } from './partnership'
+import { calculateSelfEmployed } from './self-employed'
+import type { EfkaCategoryId } from './types'
 
 export interface CompareEntry {
-  monthlyNet: number;
-  annualNet: number;
-  effectiveTaxRate: number;
-  totalTaxesAnnual: number;
-  cashAfterAdvance?: number;
+  monthlyNet: number
+  annualNet: number
+  effectiveTaxRate: number
+  totalTaxesAnnual: number
+  cashAfterAdvance?: number
 }
 
 export interface CompareResult {
-  employee: CompareEntry;
-  "self-employed": CompareEntry;
-  mplokaki: CompareEntry;
-  ike: CompareEntry;
-  partnership: CompareEntry;
+  employee: CompareEntry
+  'self-employed': CompareEntry
+  mplokaki: CompareEntry
+  ike: CompareEntry
+  partnership: CompareEntry
 }
 
 interface CompareOptions {
-  age?: number;
-  children?: number;
-  yearsInBusiness?: number;
-  annualSelfEmployedExpenses?: number;
-  annualIkeExpenses?: number;
-  annualBusinessRevenue?: number;
-  annualInvoiceExpenses?: number;
-  efkaCategory?: EfkaCategoryId;
-  firstIncomeDeclaration?: boolean;
-  reducedCorporatePrepayment?: boolean;
-  ikeHeadOfficeLevy?: IkeHeadOfficeLevy;
-  partnership?: Omit<
-    PartnershipInput,
-    "annualRevenue" | "distributionPercent" | "reducedPrepayment"
-  >;
+  age?: number
+  children?: number
+  yearsInBusiness?: number
+  annualSelfEmployedExpenses?: number
+  annualIkeExpenses?: number
+  annualBusinessRevenue?: number
+  annualInvoiceExpenses?: number
+  efkaCategory?: EfkaCategoryId
+  firstIncomeDeclaration?: boolean
+  reducedCorporatePrepayment?: boolean
+  ikeHeadOfficeLevy?: IkeHeadOfficeLevy
+  partnership?: Omit<PartnershipInput, 'annualRevenue' | 'distributionPercent' | 'reducedPrepayment'>
 }
 
 /** Compare annual net income for a shared monthly gross amount. */
@@ -51,15 +48,15 @@ export function compareAll(
     annualIkeExpenses = 0,
     annualBusinessRevenue = monthlyGross * 12,
     annualInvoiceExpenses = 0,
-    efkaCategory = "1st",
+    efkaCategory = '1st',
     firstIncomeDeclaration = false,
     reducedCorporatePrepayment = false,
     ikeHeadOfficeLevy = 0,
     partnership,
   }: CompareOptions = {},
 ): CompareResult {
-  const annualRevenue = annualBusinessRevenue;
-  const emp = calculateEmployee({ monthlyGross, children, age });
+  const annualRevenue = annualBusinessRevenue
+  const emp = calculateEmployee({ monthlyGross, children, age })
   const se = calculateSelfEmployed({
     minimumTaxableIncome,
     annualRevenue,
@@ -69,28 +66,28 @@ export function compareAll(
     children,
     yearsInBusiness,
     firstIncomeDeclaration,
-  });
+  })
   const mp = calculateMplokaki({
     qualifiesForEmployeeTax: true,
     annualGrossInvoiced: annualRevenue,
     efkaCategory,
     children,
     age,
-  });
+  })
   const ike = calculateIke({
     annualRevenue,
     annualExpenses: annualIkeExpenses,
     efkaCategory,
     headOfficeLevy: ikeHeadOfficeLevy,
     reducedPrepayment: reducedCorporatePrepayment,
-  });
+  })
   const partnershipResult = calculatePartnership({
     ...partnership,
     annualRevenue,
     reducedPrepayment: reducedCorporatePrepayment,
-  });
+  })
 
-  const invoiceNet = mp.annualNet - annualInvoiceExpenses;
+  const invoiceNet = mp.annualNet - annualInvoiceExpenses
 
   return {
     employee: {
@@ -99,7 +96,7 @@ export function compareAll(
       effectiveTaxRate: emp.effectiveTaxRate,
       totalTaxesAnnual: emp.annualTax + emp.annualEmployeeSS,
     },
-    "self-employed": {
+    'self-employed': {
       monthlyNet: se.monthlyNet,
       annualNet: se.annualNet,
       effectiveTaxRate: se.effectiveTaxRate,
@@ -126,5 +123,5 @@ export function compareAll(
       totalTaxesAnnual: partnershipResult.totalTaxesAnnual,
       cashAfterAdvance: partnershipResult.companyBalanceAfterPrepayment,
     },
-  };
+  }
 }

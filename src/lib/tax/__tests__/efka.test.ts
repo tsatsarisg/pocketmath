@@ -1,183 +1,179 @@
-import { describe, it, expect } from "vitest";
-import {
-  getAvailableCategories,
-  getAllEfkaCategories,
-  getAnnualEfka,
-  getMonthlyEfka,
-} from "../efka";
-import { EFKA_CATEGORIES } from "../constants";
+import { describe, it, expect } from 'vitest'
+
+import { EFKA_CATEGORIES } from '../constants'
+import { getAvailableCategories, getAllEfkaCategories, getAnnualEfka, getMonthlyEfka } from '../efka'
 
 // ---------------------------------------------------------------------------
 // getAvailableCategories — special category availability
 // ---------------------------------------------------------------------------
 
-describe("getAvailableCategories — special category eligibility", () => {
+describe('getAvailableCategories — special category eligibility', () => {
   it("year 1: includes the 'special' category", () => {
-    const cats = getAvailableCategories(1);
-    const ids = cats.map((c) => c.id);
-    expect(ids).toContain("special");
-  });
+    const cats = getAvailableCategories(1)
+    const ids = cats.map((c) => c.id)
+    expect(ids).toContain('special')
+  })
 
   it("year 5 (last eligible year): includes the 'special' category", () => {
-    const cats = getAvailableCategories(5);
-    const ids = cats.map((c) => c.id);
-    expect(ids).toContain("special");
-  });
+    const cats = getAvailableCategories(5)
+    const ids = cats.map((c) => c.id)
+    expect(ids).toContain('special')
+  })
 
   it("year 6 (first ineligible year): excludes the 'special' category", () => {
-    const cats = getAvailableCategories(6);
-    const ids = cats.map((c) => c.id);
-    expect(ids).not.toContain("special");
-  });
+    const cats = getAvailableCategories(6)
+    const ids = cats.map((c) => c.id)
+    expect(ids).not.toContain('special')
+  })
 
   it("year 10: still excludes 'special'", () => {
-    const cats = getAvailableCategories(10);
-    const ids = cats.map((c) => c.id);
-    expect(ids).not.toContain("special");
-  });
+    const cats = getAvailableCategories(10)
+    const ids = cats.map((c) => c.id)
+    expect(ids).not.toContain('special')
+  })
 
-  it("year 5 vs year 6: the boundary returns different counts", () => {
-    const year5 = getAvailableCategories(5);
-    const year6 = getAvailableCategories(6);
-    expect(year5.length).toBe(year6.length + 1);
-  });
-});
+  it('year 5 vs year 6: the boundary returns different counts', () => {
+    const year5 = getAvailableCategories(5)
+    const year6 = getAvailableCategories(6)
+    expect(year5.length).toBe(year6.length + 1)
+  })
+})
 
 // ---------------------------------------------------------------------------
 // getAvailableCategories — total count
 // ---------------------------------------------------------------------------
 
-describe("getAvailableCategories — total category count", () => {
-  it("all 7 categories are returned when years <= 5", () => {
-    const totalCategories = EFKA_CATEGORIES.length; // 7
+describe('getAvailableCategories — total category count', () => {
+  it('all 7 categories are returned when years <= 5', () => {
+    const totalCategories = EFKA_CATEGORIES.length // 7
     for (const years of [1, 2, 3, 4, 5]) {
-      const cats = getAvailableCategories(years);
-      expect(cats.length).toBe(totalCategories);
+      const cats = getAvailableCategories(years)
+      expect(cats.length).toBe(totalCategories)
     }
-  });
+  })
 
   it("6 categories (all except 'special') returned when years > 5", () => {
-    const totalCategories = EFKA_CATEGORIES.length;
-    const cats = getAvailableCategories(6);
-    expect(cats.length).toBe(totalCategories - 1);
-  });
+    const totalCategories = EFKA_CATEGORIES.length
+    const cats = getAvailableCategories(6)
+    expect(cats.length).toBe(totalCategories - 1)
+  })
 
-  it("all standard categories (1st through 6th) are present regardless of years", () => {
-    const standardIds = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+  it('all standard categories (1st through 6th) are present regardless of years', () => {
+    const standardIds = ['1st', '2nd', '3rd', '4th', '5th', '6th']
     for (const years of [1, 6, 20]) {
-      const ids = getAvailableCategories(years).map((c) => c.id);
+      const ids = getAvailableCategories(years).map((c) => c.id)
       for (const id of standardIds) {
-        expect(ids).toContain(id);
+        expect(ids).toContain(id)
       }
     }
-  });
-});
+  })
+})
 
 // ---------------------------------------------------------------------------
 // getAllEfkaCategories — always returns all 7
 // ---------------------------------------------------------------------------
 
-describe("getAllEfkaCategories", () => {
-  it("returns all 7 categories", () => {
-    expect(getAllEfkaCategories().length).toBe(7);
-  });
+describe('getAllEfkaCategories', () => {
+  it('returns all 7 categories', () => {
+    expect(getAllEfkaCategories().length).toBe(7)
+  })
 
   it("first category is 'special'", () => {
-    expect(getAllEfkaCategories()[0]?.id).toBe("special");
-  });
+    expect(getAllEfkaCategories()[0]?.id).toBe('special')
+  })
 
   it("last category is '6th'", () => {
-    const all = getAllEfkaCategories();
-    expect(all[all.length - 1]?.id).toBe("6th");
-  });
-});
+    const all = getAllEfkaCategories()
+    expect(all[all.length - 1]?.id).toBe('6th')
+  })
+})
 
 // ---------------------------------------------------------------------------
 // Monthly amounts — spot-check against known constants
 // ---------------------------------------------------------------------------
 
-describe("getMonthlyEfka — spot-check monthly amounts", () => {
+describe('getMonthlyEfka — spot-check monthly amounts', () => {
   it("'special' category: monthly = 160.46", () => {
-    expect(getMonthlyEfka("special")).toBe(160.46);
-  });
+    expect(getMonthlyEfka('special')).toBe(160.46)
+  })
 
   it("'1st' category: monthly = 260.77", () => {
-    expect(getMonthlyEfka("1st")).toBe(260.77);
-  });
+    expect(getMonthlyEfka('1st')).toBe(260.77)
+  })
 
   it("'6th' category: monthly = 685.87", () => {
-    expect(getMonthlyEfka("6th")).toBe(685.87);
-  });
+    expect(getMonthlyEfka('6th')).toBe(685.87)
+  })
 
-  it("categories are monotonically increasing by monthly contribution", () => {
-    const all = getAllEfkaCategories();
+  it('categories are monotonically increasing by monthly contribution', () => {
+    const all = getAllEfkaCategories()
     for (let i = 1; i < all.length; i++) {
-      const previous = all[i - 1];
+      const previous = all[i - 1]
       if (!previous) {
-        throw new Error("Missing previous EFKA category");
+        throw new Error('Missing previous EFKA category')
       }
-      expect(all[i]?.monthly).toBeGreaterThan(previous.monthly);
+      expect(all[i]?.monthly).toBeGreaterThan(previous.monthly)
     }
-  });
-});
+  })
+})
 
 // ---------------------------------------------------------------------------
 // Annual EFKA — monthly × 12 rounded to 2 dp
 // ---------------------------------------------------------------------------
 
-describe("getAnnualEfka — annual cost is monthly × 12", () => {
+describe('getAnnualEfka — annual cost is monthly × 12', () => {
   it("'special' category: annual = round(160.46 * 12 * 100) / 100 = 1,925.52", () => {
-    const expected = Math.round(160.46 * 12 * 100) / 100;
-    expect(getAnnualEfka("special")).toBeCloseTo(expected, 2);
-  });
+    const expected = Math.round(160.46 * 12 * 100) / 100
+    expect(getAnnualEfka('special')).toBeCloseTo(expected, 2)
+  })
 
   it("'1st' category: annual = round(260.77 * 12 * 100) / 100 = 3,129.24", () => {
-    const expected = Math.round(260.77 * 12 * 100) / 100;
-    expect(getAnnualEfka("1st")).toBeCloseTo(expected, 2);
-  });
+    const expected = Math.round(260.77 * 12 * 100) / 100
+    expect(getAnnualEfka('1st')).toBeCloseTo(expected, 2)
+  })
 
   it("'6th' category: annual = round(685.87 * 12 * 100) / 100 = 8,230.44", () => {
-    const expected = Math.round(685.87 * 12 * 100) / 100;
-    expect(getAnnualEfka("6th")).toBeCloseTo(expected, 2);
-  });
+    const expected = Math.round(685.87 * 12 * 100) / 100
+    expect(getAnnualEfka('6th')).toBeCloseTo(expected, 2)
+  })
 
-  it("all annual amounts are exactly monthly × 12 (within floating-point tolerance)", () => {
-    const all = getAllEfkaCategories();
+  it('all annual amounts are exactly monthly × 12 (within floating-point tolerance)', () => {
+    const all = getAllEfkaCategories()
     for (const cat of all) {
-      const expected = Math.round((cat.monthly + 10) * 12 * 100) / 100;
-      expect(getAnnualEfka(cat.id)).toBeCloseTo(expected, 2);
+      const expected = Math.round((cat.monthly + 10) * 12 * 100) / 100
+      expect(getAnnualEfka(cat.id)).toBeCloseTo(expected, 2)
     }
-  });
+  })
 
-  it("annual > monthly for every category", () => {
-    const all = getAllEfkaCategories();
+  it('annual > monthly for every category', () => {
+    const all = getAllEfkaCategories()
     for (const cat of all) {
-      expect(getAnnualEfka(cat.id)).toBeGreaterThan(cat.monthly);
+      expect(getAnnualEfka(cat.id)).toBeGreaterThan(cat.monthly)
     }
-  });
-});
+  })
+})
 
 // ---------------------------------------------------------------------------
 // Category structure integrity
 // ---------------------------------------------------------------------------
 
-describe("EFKA category data integrity", () => {
-  it("every category has pension + health components", () => {
+describe('EFKA category data integrity', () => {
+  it('every category has pension + health components', () => {
     for (const cat of getAllEfkaCategories()) {
-      expect(cat.pension).toBeGreaterThan(0);
-      expect(cat.health).toBeGreaterThan(0);
+      expect(cat.pension).toBeGreaterThan(0)
+      expect(cat.health).toBeGreaterThan(0)
     }
-  });
+  })
 
-  it("monthly ≈ pension + health for each category (within 1 cent)", () => {
+  it('monthly ≈ pension + health for each category (within 1 cent)', () => {
     for (const cat of getAllEfkaCategories()) {
-      expect(cat.monthly).toBeCloseTo(cat.pension + cat.health, 2);
+      expect(cat.monthly).toBeCloseTo(cat.pension + cat.health, 2)
     }
-  });
+  })
 
-  it("each category has a non-empty label", () => {
+  it('each category has a non-empty label', () => {
     for (const cat of getAllEfkaCategories()) {
-      expect(cat.label.length).toBeGreaterThan(0);
+      expect(cat.label.length).toBeGreaterThan(0)
     }
-  });
-});
+  })
+})

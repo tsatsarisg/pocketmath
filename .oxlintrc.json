@@ -1,14 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "oxc",
-    "unicorn",
-    "import",
-    "react",
-    "nextjs",
-    "jsx-a11y"
-  ],
+  "options": {
+    "typeAware": true,
+    "maxWarnings": 0,
+    "reportUnusedDisableDirectives": "deny"
+  },
+  "plugins": ["typescript", "oxc", "unicorn", "import", "react", "nextjs", "jsx-a11y"],
   "categories": {
     "correctness": "error"
   },
@@ -16,13 +13,7 @@
     "node": true,
     "browser": true
   },
-  "ignorePatterns": [
-    "node_modules/**",
-    ".next/**",
-    "out/**",
-    "coverage/**",
-    "next-env.d.ts"
-  ],
+  "ignorePatterns": [".next/**", "out/**", "next-env.d.ts"],
   "rules": {
     "eqeqeq": [
       "error",
