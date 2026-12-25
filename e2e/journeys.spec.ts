@@ -12,6 +12,23 @@ test('an employee sees their net salary per paycheck and per year', async ({ pag
   await expect(results.getByText('Employee SS contributions')).toBeVisible()
 })
 
+test('nothing typed while the scripts load is lost', async ({ page }) => {
+  let load = () => {}
+  const loaded = new Promise<void>((resolve) => {
+    load = resolve
+  })
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await loaded
+    await route.continue()
+  })
+  await page.goto('./en', { waitUntil: 'commit' })
+  const salary = page.getByLabel('Gross salary / month')
+  await expect(salary).toBeDisabled()
+  load()
+  await salary.fill('2000')
+  await expect(page.getByRole('status')).toContainText('Net:')
+})
+
 test('each work type keeps what was typed', async ({ page }) => {
   await page.goto('./en')
   const mode = page.getByLabel('Work or business type')

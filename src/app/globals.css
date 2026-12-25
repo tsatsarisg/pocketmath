@@ -162,6 +162,11 @@
     &[aria-invalid='true'] {
       border-color: var(--color-danger);
     }
+    /* Fields are disabled for a moment while the page loads. Safari would fade their text. */
+    &:disabled {
+      opacity: 1;
+      -webkit-text-fill-color: currentcolor;
+    }
   }
 
   .switch {

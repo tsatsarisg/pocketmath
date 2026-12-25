@@ -9,6 +9,7 @@ import type { Language } from '@/i18n/address'
 import { LanguageProvider } from '@/i18n/language'
 import { pageText } from '@/shared/pages'
 import { BASE_PATH, SITE_URL } from '@/shared/site'
+import { LiveControls } from '@/shared/ui/live-controls'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,7 +41,9 @@ const isDevelopment = process.env.NODE_ENV === 'development'
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'",
+  // Only `style` attributes, such as the lens position. Next.js adds <style> tags while developing.
+  `style-src 'self'${isDevelopment ? " 'unsafe-inline'" : ''}`,
+  "style-src-attr 'unsafe-inline'",
   "img-src 'self' data:",
   "object-src 'none'",
   "frame-src 'none'",
@@ -48,7 +51,7 @@ const contentSecurityPolicy = [
   "form-action 'none'",
 ].join('; ')
 
-const structuredData = (language: Language) => ({
+const describeSite = (language: Language) => ({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'PocketMath',
@@ -61,6 +64,10 @@ const structuredData = (language: Language) => ({
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
   audience: { '@type': 'Audience', geographicArea: { '@type': 'Country', name: 'Greece' } },
 })
+
+const structuredData = (language: Language) =>
+  // Escaped as the Next.js guide asks, so no text can ever close the script tag.
+  JSON.stringify(describeSite(language)).replaceAll('<', String.raw`\u003c`)
 
 /** The document around every page. Greek and English each have a layout that uses it. */
 export function SiteShell({
@@ -79,18 +86,17 @@ export function SiteShell({
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
         {firstScript !== undefined && <script dangerouslySetInnerHTML={{ __html: firstScript }} />}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(language)) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(language) }} />
       </head>
       <body>
         <LanguageProvider language={language}>
-          <Header />
-          <main id="main-content" tabIndex={-1} className="shell flex-1 pt-8 pb-12 outline-none sm:pt-12 sm:pb-16">
-            {children}
-          </main>
-          <Footer />
+          <LiveControls>
+            <Header />
+            <main id="main-content" tabIndex={-1} className="shell flex-1 pt-8 pb-12 outline-none sm:pt-12 sm:pb-16">
+              {children}
+            </main>
+            <Footer />
+          </LiveControls>
         </LanguageProvider>
       </body>
     </html>
