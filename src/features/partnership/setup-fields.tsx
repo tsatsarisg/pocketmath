@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
 
-import { DIVIDEND_TAX_RATE } from '@/lib/tax/constants'
-import { PARTNERSHIP_BOOKKEEPING } from '@/lib/tax/partnership'
 import { HeadOfficeLevyField } from '@/shared/fields/company-fields'
 import { NumberField } from '@/shared/fields/number-field'
 import { SelectField } from '@/shared/fields/select-field'
 import { formatRate } from '@/shared/format'
 import type { SetFields } from '@/shared/use-fields'
+import { DIVIDEND_TAX_RATE } from '@/tax/constants'
+import { PARTNERSHIP_BOOKKEEPING } from '@/tax/partnership'
 
 import type { PartnershipSetup } from './partnership'
 

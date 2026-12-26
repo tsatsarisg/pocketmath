@@ -1,11 +1,11 @@
 import type { Mode } from '@/features/calculator/mode'
 import { type PartnershipSetup, readPartnershipSetup } from '@/features/partnership/partnership'
 import { applicableMinimumIncome } from '@/features/self-employed/self-employed'
-import { compareAll, type CompareEntry } from '@/lib/tax/compare'
-import type { HeadOfficeLevy } from '@/lib/tax/constants'
-import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { isBlank, parseFields } from '@/shared/parse'
 import type { Period } from '@/shared/period'
+import { compareAll, type CompareEntry } from '@/tax/compare'
+import type { HeadOfficeLevy } from '@/tax/constants'
+import type { EfkaCategoryId } from '@/tax/schemas'
 
 import { getOfferAmounts } from './offer-amount'
 

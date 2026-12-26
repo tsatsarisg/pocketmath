@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { compareAll } from '../compare'
-import { calculatePartnership } from '../partnership'
+import { compareAll } from './compare'
+import { calculatePartnership } from './partnership'
 
 describe('E.E. in tax year 2026', () => {
   const annualRevenue = 72_000

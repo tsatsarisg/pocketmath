@@ -1,4 +1,4 @@
-import { BASE_PATH } from '@/shared/site'
+import { BASE_PATH } from '@/site/url'
 
 export const LANGUAGE_KEY = 'i18nextLng'
 

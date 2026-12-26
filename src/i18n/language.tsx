@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import { type ReactNode, useState } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
 
-import { pageText } from '@/shared/pages'
-import { BASE_PATH } from '@/shared/site'
+import { pageText } from '@/site/pages'
+import { BASE_PATH } from '@/site/url'
 
 import { type Language, localizedPath } from './address'
 import el from './locales/el.json'

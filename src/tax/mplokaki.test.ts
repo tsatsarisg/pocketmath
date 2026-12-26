@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { calculateMplokaki } from '../mplokaki'
+import { calculateMplokaki } from './mplokaki'
 
 const invoice = (annualGrossInvoiced: number, children = 0, age = 35) =>
   calculateMplokaki({ qualifiesForEmployeeTax: true, annualGrossInvoiced, children, age })

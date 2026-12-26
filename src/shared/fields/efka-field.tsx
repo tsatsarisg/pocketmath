@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 
-import { UNEMPLOYMENT_CONTRIBUTION_MONTHLY } from '@/lib/tax/constants'
-import { getAnnualEfka, getAvailableCategories, getMonthlyEfka } from '@/lib/tax/efka'
-import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { formatMoney } from '@/shared/format'
 import { parseField } from '@/shared/parse'
+import { UNEMPLOYMENT_CONTRIBUTION_MONTHLY } from '@/tax/constants'
+import { getAnnualEfka, getAvailableCategories, getMonthlyEfka } from '@/tax/efka'
+import type { EfkaCategoryId } from '@/tax/schemas'
 
 import { SelectField } from './select-field'
 

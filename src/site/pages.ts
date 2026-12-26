@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { type Language, LANGUAGES, localizedPath } from '@/i18n/address'
 
-import { SITE_URL } from './site'
+import { SITE_URL } from './url'
 
 export const PAGE_PATHS = ['/', '/compare', '/privacy'] as const
 type PagePath = (typeof PAGE_PATHS)[number]

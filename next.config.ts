@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 
-import { BASE_PATH } from './src/shared/site'
+import { BASE_PATH } from './src/site/url'
 
 // A static site on GitHub Pages, at https://tsatsarisg.github.io/pocketmath/.
 const config: NextConfig = {

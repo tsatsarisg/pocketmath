@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { calculateSelfEmployed } from '../self-employed'
+import { calculateSelfEmployed } from './self-employed'
 
 const established = { annualRevenue: 30_000, yearsInBusiness: 4, minimumTaxableIncome: 0 }
 

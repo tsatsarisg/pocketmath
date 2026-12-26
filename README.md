@@ -24,16 +24,19 @@ Headless WebKit does not draw the glass blur, so check that in Safari or Chrome.
 
 ## Structure
 
-- `src/features/*`: one folder for each work type, the comparison, navigation and privacy. Fields, calculation, inputs, breakdown and tests sit together.
+- `src/app`: routes, the document around every page (`site-shell.tsx`) and the design tokens in `globals.css`
+- `src/site`: what all pages share: header, footer, theme, the 404 page, the page list with its titles and the site address
+- `src/features`: one folder for each work type, the calculator, the comparison and the privacy page
+- `src/tax`: the tax rules, explained in [`docs/tax-formulas.md`](docs/tax-formulas.md). It knows nothing about React or the pages
 - `src/shared`: fields, UI, number parsing and formatting that several features use
-- `src/lib/tax`: the tax rules, explained in [`docs/tax-formulas.md`](docs/tax-formulas.md). It knows nothing about React or the pages
-- `src/app`: routes, page metadata and the design tokens in `globals.css`
 - `src/i18n`: Greek and English texts. The address sets the language: Greek at `/`, English at `/en`
-- `e2e`: browser tests of the built site
-- `scripts`: TypeScript that Node runs directly, for the build, the preview and the images
+- `e2e`: browser tests of the built site, with their Playwright config
+- `scripts`: TypeScript that Node runs directly, for the build and the preview
 
-For a new tax year, start with `src/lib/tax/constants.ts`: it holds every amount and rate set by law, and the
-texts take them from there. Then look for the old year in the texts, `shared/pages.ts` and the tests. The
+Unit tests sit next to the code they test.
+
+For a new tax year, start with `src/tax/constants.ts`: it holds every amount and rate set by law, and the
+texts take them from there. Then look for the old year in the texts, `site/pages.ts` and the tests. The
 social image, `public/og-image.png`, also shows the year and is edited by hand.
 
 To add a work type, give it a folder with a hook that returns a `ModeView`, then list it in
@@ -49,9 +52,9 @@ pinned workflow actions, and a weekly workflow checks for known vulnerabilities.
 
 Calculations run in the browser. There is no backend and no analytics; only the language and theme
 are stored, on the device. `pnpm build` adds the hashes of each page's inline scripts to its content
-security policy. [SECURITY.md](SECURITY.md) has the details, the known limits and how to report a problem.
+security policy. [SECURITY.md](.github/SECURITY.md) has the details, the known limits and how to report a problem.
 
 ## License
 
 The code is public to read, but it is not open source: all rights are reserved. See [LICENSE](LICENSE).
-Outside contributions are not accepted. To report a security problem, see [SECURITY.md](SECURITY.md).
+Outside contributions are not accepted. To report a security problem, see [SECURITY.md](.github/SECURITY.md).

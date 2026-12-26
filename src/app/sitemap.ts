@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { LANGUAGES } from '@/i18n/address'
-import { PAGE_PATHS, pageUrl } from '@/shared/pages'
+import { PAGE_PATHS, pageUrl } from '@/site/pages'
 
 // A static export needs this.
 export const dynamic = 'force-static'

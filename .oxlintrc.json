@@ -38,7 +38,7 @@
         "paths": [
           {
             "name": "zod",
-            "message": "Import it from src/lib/tax/zod.ts, which turns off `eval` for the security policy."
+            "message": "Import it from src/tax/zod.ts, which turns off `eval` for the security policy."
           }
         ]
       }
@@ -47,7 +47,7 @@
   },
   "overrides": [
     {
-      "files": ["src/lib/tax/zod.ts"],
+      "files": ["src/tax/zod.ts"],
       "rules": {
         "no-restricted-imports": "off"
       }

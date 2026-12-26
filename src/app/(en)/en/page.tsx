@@ -1,5 +1,5 @@
 import { CalculatorPage } from '@/features/calculator/calculator-page'
-import { pageMetadata } from '@/shared/pages'
+import { pageMetadata } from '@/site/pages'
 
 export const metadata = pageMetadata('/', 'en')
 

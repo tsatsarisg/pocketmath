@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { NotFoundPage } from '@/features/navigation/not-found-page'
+import { NotFoundPage } from '@/site/not-found-page'
 
 import { metadata as siteMetadata, SiteShell } from './site-shell'
 

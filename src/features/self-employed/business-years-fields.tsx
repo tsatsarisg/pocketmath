@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
-import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { NumberField } from '@/shared/fields/number-field'
 import { Hint } from '@/shared/ui/hint'
 import type { SetFields } from '@/shared/use-fields'
+import type { EfkaCategoryId } from '@/tax/schemas'
 
 import { eligibleEfka, needsMinimumIncome } from './self-employed'
 

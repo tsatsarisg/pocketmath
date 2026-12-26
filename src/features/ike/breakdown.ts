@@ -1,10 +1,10 @@
 import type { TFunction } from 'i18next'
 
-import { CORPORATE_TAX_RATE, DIVIDEND_TAX_RATE, IKE_LEGAL_RESERVE_RATE } from '@/lib/tax/constants'
-import type { IkeResult } from '@/lib/tax/ike'
 import { formatMoney, formatRate } from '@/shared/format'
 import { type Period, perPeriod } from '@/shared/period'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
+import { CORPORATE_TAX_RATE, DIVIDEND_TAX_RATE, IKE_LEGAL_RESERVE_RATE } from '@/tax/constants'
+import type { IkeResult } from '@/tax/ike'
 
 export function ikeRows(t: TFunction, result: IkeResult, period: Period): (BreakdownRow | false)[] {
   const reserve = {
