@@ -1,6 +1,11 @@
-import { EFKA_CATEGORIES, SPECIAL_EFKA_MAX_YEARS, UNEMPLOYMENT_CONTRIBUTION_MONTHLY } from './constants'
+import {
+  EFKA_CATEGORIES,
+  EFKA_CATEGORY_IDS,
+  type EfkaCategoryId,
+  SPECIAL_EFKA_MAX_YEARS,
+  UNEMPLOYMENT_CONTRIBUTION_MONTHLY,
+} from './constants'
 import { roundMoney } from './money'
-import { type EfkaCategoryId, EfkaCategoryIdSchema } from './schemas'
 
 /** What is paid each month, with the unemployment contribution. */
 export function getMonthlyEfka(category: EfkaCategoryId): number {
@@ -18,6 +23,7 @@ export function isEfkaAvailable(category: EfkaCategoryId, yearsInBusiness: numbe
 
 /** The categories someone can choose. All of them, while the years in business are not known. */
 export function getAvailableCategories(yearsInBusiness: number | null = null): readonly EfkaCategoryId[] {
-  const all = EfkaCategoryIdSchema.options
-  return yearsInBusiness === null ? all : all.filter((category) => isEfkaAvailable(category, yearsInBusiness))
+  return yearsInBusiness === null
+    ? EFKA_CATEGORY_IDS
+    : EFKA_CATEGORY_IDS.filter((category) => isEfkaAvailable(category, yearsInBusiness))
 }

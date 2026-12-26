@@ -1,10 +1,9 @@
-import type { HeadOfficeLevy } from './constants'
+import { type EfkaCategoryId, type HeadOfficeLevy, SALARY_MONTHS } from './constants'
 import { calculateEmployee } from './employee'
 import { calculateIke } from './ike'
 import { roundMoney } from './money'
 import { calculateMplokaki } from './mplokaki'
 import { calculatePartnership, type PartnershipInput } from './partnership'
-import type { EfkaCategoryId } from './schemas'
 import { calculateSelfEmployed } from './self-employed'
 
 export interface CompareEntry {
@@ -21,7 +20,6 @@ interface CompareOptions {
   age?: number | undefined
   children?: number | undefined
   yearsInBusiness?: number | undefined
-  annualBusinessRevenue?: number
   annualSelfEmployedExpenses?: number | undefined
   annualIkeExpenses?: number | undefined
   annualInvoiceExpenses?: number
@@ -39,18 +37,17 @@ function entry(
   return { monthlyNet, annualNet, effectiveTaxRate, totalTaxesAnnual, cashAfterAdvance }
 }
 
-/** Compare annual net income for a shared monthly gross amount. */
-export function compareAll(monthlyGross: number, minimumTaxableIncome: number, options: CompareOptions = {}) {
+/** Compares what is left of the same yearly amount: a business invoices it, and an employee gets it as salaries. */
+export function compareAll(annualRevenue: number, minimumTaxableIncome: number, options: CompareOptions = {}) {
   const {
     age,
     children,
     efkaCategory,
-    annualBusinessRevenue: annualRevenue = monthlyGross * 12,
     annualInvoiceExpenses = 0,
     reducedCorporatePrepayment: reducedPrepayment,
   } = options
 
-  const employee = calculateEmployee({ monthlyGross, children, age })
+  const employee = calculateEmployee({ monthlyGross: annualRevenue / SALARY_MONTHS, children, age })
   const selfEmployed = calculateSelfEmployed({
     annualRevenue,
     annualExpenses: options.annualSelfEmployedExpenses,

@@ -1,19 +1,14 @@
-import { calculateTax } from './calculate-tax'
+import { calculateTax, DEFAULT_AGE, type Person } from './calculate-tax'
 import { EMPLOYEE_SS_CEILING_MONTHLY, EMPLOYEE_SS_RATE, EMPLOYER_SS_RATE, SALARY_MONTHS } from './constants'
 import { roundMoney } from './money'
-import { AgeSchema, AmountSchema, ChildrenSchema } from './schemas'
 import { taxCredit } from './tax-credit'
-import { z } from './zod'
 
-const EmployeeInputSchema = z.object({
-  monthlyGross: AmountSchema,
-  children: ChildrenSchema,
-  age: AgeSchema,
-})
+interface EmployeeInput extends Person {
+  monthlyGross: number
+}
 
 /** A private-sector employee with standard coverage (KPK 101) and 14 salaries a year. */
-export function calculateEmployee(input: z.input<typeof EmployeeInputSchema>) {
-  const { monthlyGross, children, age } = EmployeeInputSchema.parse(input)
+export function calculateEmployee({ monthlyGross, children = 0, age = DEFAULT_AGE }: EmployeeInput) {
   const annualGross = roundMoney(monthlyGross * SALARY_MONTHS)
 
   // Both contributions stop at the monthly ceiling.

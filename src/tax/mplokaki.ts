@@ -1,31 +1,35 @@
-import { calculateTax } from './calculate-tax'
-import { MPLOKAKI_WITHHOLDING_RATE } from './constants'
+import { calculateTax, DEFAULT_AGE, type Person } from './calculate-tax'
+import { type EfkaCategoryId, MPLOKAKI_WITHHOLDING_RATE } from './constants'
 import { getAnnualEfka } from './efka'
 import { roundMoney } from './money'
-import { AgeSchema, AmountSchema, ChildrenSchema, EfkaCategoryIdSchema } from './schemas'
 import { taxCredit } from './tax-credit'
-import { z } from './zod'
 
-const MplokakiInputSchema = z.object({
+type Insurance =
+  | { kind: 'category'; additionalMonthly: number }
+  | { kind: 'article39'; annualWorkerContributions: number }
+
+interface MplokakiInput extends Person {
   /** This calculator is only for confirmed Article 12(2)(f) tax treatment. */
-  qualifiesForEmployeeTax: z.literal(true),
-  annualGrossInvoiced: AmountSchema,
-  efkaCategory: EfkaCategoryIdSchema.default('1st'),
-  insurance: z
-    .discriminatedUnion('kind', [
-      z.object({ kind: z.literal('category'), additionalMonthly: AmountSchema }),
-      z.object({ kind: z.literal('article39'), annualWorkerContributions: AmountSchema }),
-    ])
-    .default({ kind: 'category', additionalMonthly: 0 }),
-  annualWithheld: AmountSchema.optional(),
-  children: ChildrenSchema,
-  age: AgeSchema,
-})
+  qualifiesForEmployeeTax: boolean
+  annualGrossInvoiced: number
+  efkaCategory?: EfkaCategoryId | undefined
+  insurance?: Insurance | undefined
+  annualWithheld?: number | undefined
+}
 
 /** Confirmed Article 12(2)(f) tax treatment; insurance eligibility is independent. */
-export function calculateMplokaki(input: z.input<typeof MplokakiInputSchema>) {
-  const { annualGrossInvoiced, efkaCategory, insurance, annualWithheld, children, age } =
-    MplokakiInputSchema.parse(input)
+export function calculateMplokaki({
+  qualifiesForEmployeeTax,
+  annualGrossInvoiced,
+  efkaCategory = '1st',
+  insurance = { kind: 'category', additionalMonthly: 0 },
+  annualWithheld,
+  children = 0,
+  age = DEFAULT_AGE,
+}: MplokakiInput) {
+  if (!qualifiesForEmployeeTax) {
+    throw new Error('Invoice work needs confirmed Article 12(2)(f) tax treatment.')
+  }
   const annualEFKA = roundMoney(
     insurance.kind === 'article39'
       ? insurance.annualWorkerContributions

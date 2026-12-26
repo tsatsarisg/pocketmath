@@ -1,28 +1,30 @@
 import { parseField } from '@/shared/parse'
 import type { Period } from '@/shared/period'
 
+/** An amount and the period it was typed for. The page can show it for the other one. */
+export interface Offer {
+  amount: string
+  period: Period
+}
+
 const displayedCurrency = new Intl.NumberFormat('en', {
   useGrouping: false,
   maximumFractionDigits: 2,
 })
 
-export function getOfferAmounts(value: string, enteredPeriod: Period, displayedPeriod: Period) {
-  const amount = parseField(value, enteredPeriod === 'annual' ? 'annual-offer' : 'monthly')
-  if (amount === null) {
-    return {
-      displayedAmount: value,
-      monthlyGross: null,
-      annualBusinessRevenue: null,
-    }
-  }
+export const offerKind = (period: Period) => (period === 'annual' ? 'annual-offer' : 'monthly')
 
-  const monthlyGross = enteredPeriod === 'annual' ? amount / 12 : amount
-  const annualBusinessRevenue = enteredPeriod === 'annual' ? amount : amount * 12
-  const convertedAmount = displayedPeriod === 'annual' ? annualBusinessRevenue : monthlyGross
+/** The offer for a whole year, or null when it is not valid. */
+export function getAnnualOffer({ amount, period }: Offer): number | null {
+  const number = parseField(amount, offerKind(period))
+  return number === null || period === 'annual' ? number : number * 12
+}
 
-  return {
-    displayedAmount: displayedPeriod === enteredPeriod ? value : displayedCurrency.format(convertedAmount),
-    monthlyGross,
-    annualBusinessRevenue,
+/** What the field shows. The text stays as typed, unless it was typed for the other period. */
+export function displayOffer(offer: Offer, period: Period): string {
+  const annual = getAnnualOffer(offer)
+  if (annual === null || offer.period === period) {
+    return offer.amount
   }
+  return displayedCurrency.format(period === 'annual' ? annual : annual / 12)
 }

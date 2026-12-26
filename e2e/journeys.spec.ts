@@ -1,4 +1,4 @@
-import { expect, test } from './test'
+import { choose, expect, test } from './test'
 
 test('an employee sees their net salary per paycheck and per year', async ({ page }) => {
   await page.goto('./en')
@@ -10,6 +10,12 @@ test('an employee sees their net salary per paycheck and per year', async ({ pag
   await expect(results.getByText('28.000')).not.toHaveCount(0)
   await results.getByText('Tax breakdown').click()
   await expect(results.getByText('Employee SS contributions')).toBeVisible()
+})
+
+test('an amount can be typed the way the results show it', async ({ page }) => {
+  await page.goto('./en')
+  await page.getByLabel('Gross salary / month').fill('2.000')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Net: 1.484 €')
 })
 
 test('nothing typed while the scripts load is lost', async ({ page }) => {
@@ -26,18 +32,18 @@ test('nothing typed while the scripts load is lost', async ({ page }) => {
   await expect(salary).toBeDisabled()
   load()
   await salary.fill('2000')
-  await expect(page.getByRole('status')).toContainText('Net:')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Net:')
 })
 
 test('each work type keeps what was typed', async ({ page }) => {
   await page.goto('./en')
-  const mode = page.getByLabel('Work or business type')
+  const mode = 'Work or business type'
   await page.getByLabel('Gross salary / month').fill('2000')
-  await mode.selectOption('Single-member IKE')
+  await choose(page, mode, 'Single-member IKE')
   await page.getByLabel('Revenue / month').fill('5000')
-  await mode.selectOption('Employee')
+  await choose(page, mode, 'Employee')
   await expect(page.getByLabel('Gross salary / month')).toHaveValue('2000')
-  await mode.selectOption('Single-member IKE')
+  await choose(page, mode, 'Single-member IKE')
   await expect(page.getByLabel('Revenue / month')).toHaveValue('5000')
 })
 
@@ -47,20 +53,58 @@ test('a mistake is explained next to its field', async ({ page }) => {
   const age = page.getByLabel('Age', { exact: true })
   await age.fill('15')
   await expect(age).toHaveAccessibleDescription('Enter a whole-number age from 16 to 120.')
-  await expect(page.getByRole('status')).toHaveText('Correct the highlighted fields to see your result.')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
+    'Correct the highlighted fields to see your result.',
+  )
   await age.fill('35')
-  await expect(page.getByRole('status')).toContainText('Net:')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Net:')
+})
+
+test('a mistake is still explained after a look at another work type', async ({ page }) => {
+  await page.goto('./en')
+  await page.getByLabel('Age', { exact: true }).fill('15')
+  await choose(page, 'Work or business type', 'E.E.')
+  await choose(page, 'Work or business type', 'Employee')
+  const age = page.getByLabel('Age', { exact: true })
+  await expect(age).toHaveValue('15')
+  await expect(age).toHaveAccessibleDescription('Enter a whole-number age from 16 to 120.')
+})
+
+test('a field that is needed says so as soon as it appears', async ({ page }) => {
+  await page.goto('./en')
+  await choose(page, 'Work or business type', 'Self-Employed')
+  const minimum = page.getByLabel('Applicable minimum taxable income / year')
+  await expect(minimum).toHaveCount(0)
+  await page.getByLabel('Years in business').fill('4')
+  await expect(minimum).toHaveAccessibleDescription('Enter a value.')
+  await page.getByLabel('Years in business').fill('3')
+  await expect(minimum).toHaveCount(0)
+})
+
+test('a new business starts without mistakes, and its first declaration follows its years', async ({ page }) => {
+  await page.goto('./en')
+  await choose(page, 'Work or business type', 'Self-Employed')
+  await expect(page.locator('main [aria-invalid=true]')).toHaveCount(0)
+  await page.getByLabel('Revenue / month').fill('4000')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Net:')
+  const firstDeclaration = page.getByRole('switch', { name: 'First-ever declaration of business income' })
+  await expect(firstDeclaration).toBeChecked()
+  await page.getByLabel('Years in business').fill('2')
+  await expect(firstDeclaration).not.toBeChecked()
+  await firstDeclaration.click()
+  await expect(firstDeclaration).toBeChecked()
 })
 
 test('the special EFKA category is replaced after five years in business', async ({ page }) => {
   await page.goto('./en')
-  await page.getByLabel('Work or business type').selectOption('Self-Employed')
-  const efka = page.getByLabel('EFKA Category')
-  await efka.selectOption('special')
+  await choose(page, 'Work or business type', 'Self-Employed')
+  const efka = page.getByRole('combobox', { name: 'EFKA Category' })
+  await choose(page, 'EFKA Category', 'Special')
+  await expect(efka).toContainText('Special')
   await page.getByLabel('Years in business').fill('6')
-  await expect(efka).toHaveValue('1st')
+  await expect(efka).toContainText('1st')
   await page.getByLabel('Years in business').fill('4')
-  await expect(efka).toHaveValue('1st')
+  await expect(efka).toContainText('1st')
 })
 
 test('an offer is compared across business types', async ({ page }) => {
@@ -75,6 +119,17 @@ test('an offer is compared across business types', async ({ page }) => {
   await expect(ranking).toHaveCount(3)
   await page.getByRole('radio', { name: 'Annual' }).check()
   await expect(page.getByLabel('Fee before VAT / year')).toHaveValue('48000')
+})
+
+test('the limits of an offer follow its period', async ({ page }) => {
+  await page.goto('./en/compare')
+  await page.getByLabel('Fee before VAT / month').fill('20000000')
+  await expect(page.getByLabel('Fee before VAT / month')).toHaveAccessibleDescription(/from 0 to 10,000,000/)
+  await page.getByRole('radio', { name: 'Annual' }).check()
+  const offer = page.getByLabel('Fee before VAT / year')
+  await expect(offer).toHaveValue('20000000')
+  await expect(offer).toHaveAccessibleDescription('')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('€')
 })
 
 test('changing the language keeps what was typed and moves to its address', async ({ page }) => {

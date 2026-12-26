@@ -11,8 +11,7 @@ for (const path of PAGES) {
       await page.emulateMedia({ colorScheme })
       await page.goto(path)
       await fillAndOpen(page)
-      const { violations } = await new AxeBuilder({ page }).analyze()
-      expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([])
+      expect(await findViolations(page)).toEqual([])
     })
   }
 
@@ -22,9 +21,9 @@ for (const path of PAGES) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
 
-    // A radio button or switch is tapped through its label.
+    // A switch is tapped through its label.
     const small = await page
-      .locator('a, button, summary, select, input[inputmode], label:has(input)')
+      .locator('a, button:not([role=switch]), input[inputmode], label:has(button)')
       .evaluateAll((controls) =>
         controls
           .map((control) => ({ text: control.textContent, height: control.getBoundingClientRect().height }))
@@ -48,15 +47,32 @@ test('the last control can be scrolled clear of the floating bars', async ({ pag
   expect(covered).toBe(false)
 })
 
+test('an open dropdown is accessible and fits the screen', async ({ page }) => {
+  await page.goto('./en/compare')
+  await fillAndOpen(page)
+  await page.getByRole('combobox', { name: 'IKE head office' }).click()
+  const options = page.getByRole('option')
+  await expect(options).toHaveCount(3)
+  await expect(options.last()).toBeInViewport({ ratio: 1 })
+  expect(await findViolations(page)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(options).toHaveCount(0)
+})
+
+async function findViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))
+}
+
 async function fillAndOpen(page: Page) {
   const amount = page.locator('main input[inputmode]').first()
   if ((await amount.count()) > 0) {
     await amount.fill('3000')
-    await expect(page.getByRole('status')).not.toBeEmpty()
+    await expect(page.getByRole('main').getByRole('status')).not.toBeEmpty()
   }
-  await page.evaluate(() => {
-    for (const details of document.querySelectorAll('details')) {
-      details.open = true
-    }
-  })
+  // Colours are only right once a section has finished opening.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const section of await page.locator('[data-slot=collapsible-trigger]').all()) {
+    await section.click()
+  }
 }

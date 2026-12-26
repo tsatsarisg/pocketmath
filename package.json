@@ -31,14 +31,16 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
   },
   "dependencies": {
+    "@tanstack/react-form": "1.33.6",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "clsx": "2.1.1",
     "i18next": "27.2.15",
     "lucide-react": "1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-i18next": "18.0.3",
-    "zod": "4.6.7"
+    "react-i18next": "18.0.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

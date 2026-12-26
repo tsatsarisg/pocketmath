@@ -32,26 +32,9 @@
     "import/no-cycle": "error",
     "import/no-self-import": "error",
     "no-param-reassign": "error",
-    "no-restricted-imports": [
-      "error",
-      {
-        "paths": [
-          {
-            "name": "zod",
-            "message": "Import it from src/tax/zod.ts, which turns off `eval` for the security policy."
-          }
-        ]
-      }
-    ],
     "jsx-a11y/prefer-tag-over-role": "off"
   },
   "overrides": [
-    {
-      "files": ["src/tax/zod.ts"],
-      "rules": {
-        "no-restricted-imports": "off"
-      }
-    },
     {
       "files": ["**/*.{ts,tsx}"],
       "rules": {

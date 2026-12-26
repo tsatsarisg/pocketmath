@@ -1,7 +1,6 @@
 import { parseFields } from '@/shared/parse'
-import type { HeadOfficeLevy } from '@/tax/constants'
+import type { EfkaCategoryId, HeadOfficeLevy } from '@/tax/constants'
 import { calculateIke } from '@/tax/ike'
-import type { EfkaCategoryId } from '@/tax/schemas'
 
 export interface IkeFields {
   monthly: string
@@ -20,7 +19,7 @@ export const IKE_FIELDS: IkeFields = {
   distribution: '100',
   efka: '1st',
   additionalInsurance: '0',
-  reducedPrepayment: false,
+  reducedPrepayment: true,
 }
 
 export function estimateIke(fields: IkeFields) {

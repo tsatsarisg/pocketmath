@@ -1,6 +1,5 @@
 // Every amount and rate set by law, for tax year 2026. A new tax year starts here.
 // The sources are in docs/tax-formulas.md.
-import type { EfkaCategoryId } from './schemas'
 
 // --- Income tax (Article 15, Law 5246/2025) ---
 
@@ -67,6 +66,9 @@ export const EMPLOYEE_SS_CEILING_MONTHLY = 7_761.94
 export const SALARY_MONTHS = 14
 
 // --- Contributions of the self-employed (EFKA) ---
+
+export const EFKA_CATEGORY_IDS = ['special', '1st', '2nd', '3rd', '4th', '5th', '6th'] as const
+export type EfkaCategoryId = (typeof EFKA_CATEGORY_IDS)[number]
 
 /** Monthly amounts without unemployment. `getMonthlyEfka` gives the amount to pay. */
 export const EFKA_CATEGORIES: Readonly<Record<EfkaCategoryId, { pension: number; health: number }>> = {

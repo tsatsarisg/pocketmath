@@ -7,9 +7,14 @@ import { eligibleEfka, estimateSelfEmployed, SELF_EMPLOYED_FIELDS } from './self
 const fields = { ...SELF_EMPLOYED_FIELDS, monthly: '2000' }
 
 describe('self-employed estimate', () => {
+  it('needs only the revenue for a first estimate, with the advance of a first declaration', () => {
+    expect(estimateSelfEmployed(fields)?.prepaymentRate).toBe(0.275)
+  })
+
   it('waits for the minimum income of an established business', () => {
-    expect(estimateSelfEmployed(fields)).toBeNull()
-    expect(estimateSelfEmployed({ ...fields, minimumIncome: '14000' })?.minimumTaxableIncome).toBe(14_000)
+    const established = { ...fields, years: '4' }
+    expect(estimateSelfEmployed(established)).toBeNull()
+    expect(estimateSelfEmployed({ ...established, minimumIncome: '14000' })?.minimumTaxableIncome).toBe(14_000)
   })
 
   it('ignores the minimum income in the first three years', () => {

@@ -3,13 +3,11 @@ import {
   CORPORATE_PREPAYMENT_RATE_REDUCED,
   CORPORATE_TAX_RATE,
   DIVIDEND_TAX_RATE,
-  HEAD_OFFICE_LEVIES,
+  type HeadOfficeLevy,
   PARTNERSHIP_ANNUAL_GEMI_FEE,
 } from './constants'
 import { getMonthlyEfka } from './efka'
 import { roundMoney } from './money'
-import { AmountSchema } from './schemas'
-import { z } from './zod'
 
 export const PARTNERSHIP_BOOKKEEPING = ['singleEntry', 'doubleEntry'] as const
 export type PartnershipBookkeeping = (typeof PARTNERSHIP_BOOKKEEPING)[number]
@@ -17,34 +15,31 @@ export type PartnershipBookkeeping = (typeof PARTNERSHIP_BOOKKEEPING)[number]
 export const DEFAULT_PARTNER_MONTHLY_EFKA = getMonthlyEfka('1st')
 export const DEFAULT_PARTNER_PROFIT_SHARE = 99
 
-const PartnershipInputSchema = z.object({
-  annualRevenue: AmountSchema,
-  annualExpenses: AmountSchema.default(0),
-  bookkeeping: z.enum(PARTNERSHIP_BOOKKEEPING).default('singleEntry'),
-  partnerShare: z.number().gt(0).lt(100).default(DEFAULT_PARTNER_PROFIT_SHARE),
-  monthlyPartnerEfka: AmountSchema.default(DEFAULT_PARTNER_MONTHLY_EFKA),
-  monthlyOtherPartnerEfka: AmountSchema.default(DEFAULT_PARTNER_MONTHLY_EFKA),
-  headOfficeLevy: z.literal(HEAD_OFFICE_LEVIES).default(0),
-  reducedPrepayment: z.boolean().default(false),
-  distributionPercent: AmountSchema.max(100).default(100),
-})
-
-export type PartnershipInput = z.input<typeof PartnershipInputSchema>
+export interface PartnershipInput {
+  annualRevenue: number
+  annualExpenses?: number | undefined
+  bookkeeping?: PartnershipBookkeeping | undefined
+  /** Of the general partner, in percent. */
+  partnerShare?: number | undefined
+  monthlyPartnerEfka?: number | undefined
+  monthlyOtherPartnerEfka?: number | undefined
+  headOfficeLevy?: HeadOfficeLevy | undefined
+  reducedPrepayment?: boolean | undefined
+  distributionPercent?: number | undefined
+}
 
 /** Full-year E.E. with the user as general partner and deductible EFKA costs for both partners. */
-export function calculatePartnership(input: PartnershipInput) {
-  const {
-    annualRevenue,
-    annualExpenses,
-    bookkeeping,
-    partnerShare,
-    monthlyPartnerEfka,
-    monthlyOtherPartnerEfka,
-    headOfficeLevy,
-    reducedPrepayment,
-    distributionPercent,
-  } = PartnershipInputSchema.parse(input)
-
+export function calculatePartnership({
+  annualRevenue,
+  annualExpenses = 0,
+  bookkeeping = 'singleEntry',
+  partnerShare = DEFAULT_PARTNER_PROFIT_SHARE,
+  monthlyPartnerEfka = DEFAULT_PARTNER_MONTHLY_EFKA,
+  monthlyOtherPartnerEfka = DEFAULT_PARTNER_MONTHLY_EFKA,
+  headOfficeLevy = 0,
+  reducedPrepayment = false,
+  distributionPercent = 100,
+}: PartnershipInput) {
   const annualGemiFee = PARTNERSHIP_ANNUAL_GEMI_FEE
   const annualPartnerEfka = roundMoney(monthlyPartnerEfka * 12)
   const annualOtherPartnerEfka = roundMoney(monthlyOtherPartnerEfka * 12)

@@ -71,7 +71,7 @@ describe('E.E. in tax year 2026', () => {
   })
 
   it("uses the selected partner's net and passes each business's own expenses", () => {
-    const comparison = compareAll(6000, 14_000, {
+    const comparison = compareAll(72_000, 14_000, {
       annualSelfEmployedExpenses: annualExpenses,
       annualIkeExpenses: annualExpenses,
       partnership: { annualExpenses, bookkeeping: 'doubleEntry' },

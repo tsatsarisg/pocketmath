@@ -1,5 +1,6 @@
-import { calculateTax } from './calculate-tax'
+import { calculateTax, DEFAULT_AGE, type Person } from './calculate-tax'
 import {
+  type EfkaCategoryId,
   MINIMUM_INCOME_EXEMPT_YEARS,
   NEW_BUSINESS_DISCOUNT,
   NEW_BUSINESS_MAX_REVENUE,
@@ -9,37 +10,32 @@ import {
 } from './constants'
 import { getAnnualEfka, isEfkaAvailable } from './efka'
 import { roundMoney } from './money'
-import { AgeSchema, AmountSchema, ChildrenSchema, EfkaCategoryIdSchema } from './schemas'
-import { z } from './zod'
 
-const SelfEmployedInputSchema = z.object({
-  annualRevenue: AmountSchema,
-  annualExpenses: AmountSchema.default(0),
-  efkaCategory: EfkaCategoryIdSchema.default('1st'),
-  additionalMonthlyInsurance: AmountSchema.default(0),
-  age: AgeSchema,
-  children: ChildrenSchema,
-  yearsInBusiness: z.number().int().min(1).default(4),
+interface SelfEmployedInput extends Person {
+  annualRevenue: number
+  annualExpenses?: number | undefined
+  efkaCategory?: EfkaCategoryId | undefined
+  additionalMonthlyInsurance?: number | undefined
+  yearsInBusiness?: number | undefined
   /** The final amount after exemptions and reductions. Required once `minimumIncomeApplies`. */
-  minimumTaxableIncome: AmountSchema.optional(),
-  firstIncomeDeclaration: z.boolean().default(false),
-})
+  minimumTaxableIncome?: number | undefined
+  firstIncomeDeclaration?: boolean | undefined
+}
 
 export const minimumIncomeApplies = (yearsInBusiness: number) => yearsInBusiness > MINIMUM_INCOME_EXEMPT_YEARS
 
 /** Full-year business estimate with the applicable minimum supplied after all adjustments. */
-export function calculateSelfEmployed(input: z.input<typeof SelfEmployedInputSchema>) {
-  const {
-    annualRevenue,
-    annualExpenses,
-    efkaCategory,
-    additionalMonthlyInsurance,
-    age,
-    children,
-    yearsInBusiness,
-    minimumTaxableIncome: suppliedMinimum,
-    firstIncomeDeclaration,
-  } = SelfEmployedInputSchema.parse(input)
+export function calculateSelfEmployed({
+  annualRevenue,
+  annualExpenses = 0,
+  efkaCategory = '1st',
+  additionalMonthlyInsurance = 0,
+  age = DEFAULT_AGE,
+  children = 0,
+  yearsInBusiness = 4,
+  minimumTaxableIncome: suppliedMinimum,
+  firstIncomeDeclaration = false,
+}: SelfEmployedInput) {
   const minimumTaxableIncome = minimumIncomeApplies(yearsInBusiness) ? suppliedMinimum : 0
   if (minimumTaxableIncome === undefined) {
     throw new Error('The applicable annual minimum taxable income is required after year three.')

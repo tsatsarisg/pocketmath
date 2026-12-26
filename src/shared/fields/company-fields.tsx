@@ -10,36 +10,27 @@ import {
 } from '@/tax/constants'
 
 import { CheckField } from './check-field'
+import { useFieldContext } from './field-context'
 import { SelectField } from './select-field'
 
-interface HeadOfficeLevyFieldProps {
-  value: HeadOfficeLevy
-  onChange: (value: HeadOfficeLevy) => void
-  label?: string
-}
-
-export function HeadOfficeLevyField({ value, onChange, label }: HeadOfficeLevyFieldProps) {
+export function HeadOfficeLevyField({ label }: { label?: string }) {
   const { t } = useTranslation()
+  const field = useFieldContext<HeadOfficeLevy>()
   return (
     <SelectField
       wide
       label={label ?? t('ike.levyLabel')}
-      value={value}
-      onChange={onChange}
+      value={field.state.value}
+      onChange={field.handleChange}
       options={HEAD_OFFICE_LEVIES.map((levy) => ({ value: levy, label: t(`ike.levy${levy}`) }))}
     />
   )
 }
 
-interface ReducedPrepaymentFieldProps {
-  checked: boolean
-  onChange: (checked: boolean) => void
-}
-
-export function ReducedPrepaymentField({ checked, onChange }: ReducedPrepaymentFieldProps) {
+export function ReducedPrepaymentField() {
   const { t } = useTranslation()
   return (
-    <CheckField checked={checked} onChange={onChange}>
+    <CheckField>
       {t('ike.reducedPrepayment', { rate: formatRate(CORPORATE_PREPAYMENT_RATE_REDUCED) })}
       <span className="block text-muted">{t('ike.reducedHelp', { rate: formatRate(CORPORATE_PREPAYMENT_RATE) })}</span>
     </CheckField>

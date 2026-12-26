@@ -111,18 +111,16 @@ describe('2026 scenario safeguards', () => {
     expect(calculateMplokaki({ ...invoice, age: 25, annualGrossInvoiced: 10000 }).taxCredit).toBe(0)
   })
   it('comparison totals reconcile to income and exclude the tax advance', () => {
-    const result = compareAll(2000, 14000)
+    const result = compareAll(24_000, 14_000)
     for (const mode of ['employee', 'self-employed', 'mplokaki'] as const) {
       const entry = result[mode]
-      const gross = 2000 * (mode === 'employee' ? 14 : 12)
-      expect(entry.annualNet + entry.totalTaxesAnnual).toBeCloseTo(gross, 2)
-      expect(entry.effectiveTaxRate).toBeCloseTo(entry.totalTaxesAnnual / gross, 5)
+      expect(entry.annualNet + entry.totalTaxesAnnual).toBeCloseTo(24_000, 2)
+      expect(entry.effectiveTaxRate).toBeCloseTo(entry.totalTaxesAnnual / 24_000, 5)
     }
   })
 
   it('reports the first-year personal and company cash figures separately', () => {
-    const result = compareAll(4000, 0, {
-      annualBusinessRevenue: 48_000,
+    const result = compareAll(48_000, 0, {
       annualSelfEmployedExpenses: 2400,
       annualIkeExpenses: 4800,
       yearsInBusiness: 1,

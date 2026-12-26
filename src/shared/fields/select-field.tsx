@@ -1,7 +1,14 @@
-import { ChevronsUpDown } from 'lucide-react'
-import { useId } from 'react'
-
-import { Field } from './field'
+import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select'
+import { clsx } from 'clsx'
+import { Check, ChevronsUpDown } from 'lucide-react'
 
 interface SelectFieldProps<Value extends string | number> {
   label: string
@@ -12,7 +19,7 @@ interface SelectFieldProps<Value extends string | number> {
   wide?: boolean
 }
 
-/** A native select, so each device shows the picker people already know. */
+/** A list under its button, or a sheet from the bottom on small touch screens. */
 export function SelectField<Value extends string | number>({
   label,
   value,
@@ -21,38 +28,37 @@ export function SelectField<Value extends string | number>({
   hint,
   wide = false,
 }: SelectFieldProps<Value>) {
-  const id = useId()
+  const items = options.map((option) => ({ value: String(option.value), label: option.label }))
   return (
-    <Field id={id} label={label} wide={wide}>
-      <div className="relative">
-        <select
-          id={id}
-          value={value}
-          aria-describedby={hint && `${id}-hint`}
-          onChange={(event) => {
-            const chosen = options[event.target.selectedIndex]
-            if (chosen) {
-              onChange(chosen.value)
-            }
-          }}
-          className="control cursor-pointer appearance-none truncate pr-10"
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
+    <Field className={clsx('field', wide && 'col-span-full')}>
+      <FieldLabel className="field-label">{label}</FieldLabel>
+      <Select
+        items={items}
+        value={String(value)}
+        onValueChange={(next) => {
+          const chosen = options.find((option) => String(option.value) === next)
+          if (chosen) {
+            onChange(chosen.value)
+          }
+        }}
+        presentation="auto"
+      >
+        <SelectTrigger className="control flex cursor-pointer items-center justify-between gap-2 text-left">
+          <SelectValue className="truncate" />
+          <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
+        </SelectTrigger>
+        <SelectContent className="select-list" sideOffset={6} collisionPadding={16}>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value} label={item.label} className="select-option">
+              {item.label}
+              <SelectItemIndicator>
+                <Check aria-hidden="true" className="size-4 shrink-0 text-accent" />
+              </SelectItemIndicator>
+            </SelectItem>
           ))}
-        </select>
-        <ChevronsUpDown
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-3.5 my-auto size-4 text-muted"
-        />
-      </div>
-      {hint !== undefined && (
-        <p id={`${id}-hint`} className="text-xs leading-relaxed text-muted">
-          {hint}
-        </p>
-      )}
+        </SelectContent>
+      </Select>
+      {hint !== undefined && <FieldDescription className="text-xs leading-relaxed text-muted">{hint}</FieldDescription>}
     </Field>
   )
 }
