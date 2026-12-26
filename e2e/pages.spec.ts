@@ -38,6 +38,8 @@ test('text at twice the size still fits the screen', async ({ page }) => {
     await page.goto(path)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%'
+      // System fonts differ in width. This wide one stands in for the widest, such as those on Linux.
+      document.documentElement.style.setProperty('--font-sans', 'Verdana, sans-serif')
     })
     await fillAndOpen(page)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
