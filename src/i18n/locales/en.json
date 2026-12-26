@@ -11,9 +11,9 @@
   "modes": {
     "employee": "Employee",
     "self-employed": "Self-Employed",
-    "mplokaki": "Block Invoice",
+    "mplokaki": "Block Invoice (mplokaki)",
     "ike": "Single-member IKE",
-    "partnership": "E.E."
+    "partnership": "E.E. (limited partnership)"
   },
   "period": {
     "monthly": "Monthly",
@@ -25,28 +25,27 @@
     "grossMonthly": "Gross salary / month",
     "children": "Children",
     "age": "Age",
-    "revenue": "Revenue / month",
+    "revenue": "Revenue before VAT / month",
     "expenses": "Expenses / month",
     "efkaCategory": "EFKA Category",
     "yearsInBusiness": "Years in business",
-    "invoiced": "Invoiced / month",
+    "invoiced": "Invoiced before VAT / month",
     "additionalInsurance": "Additional insurance / month",
     "minimumIncome": "Applicable minimum taxable income / year",
     "minimumHelp": "Enter your final minimum under Articles 28A–28C, after all reductions, offsets and exemptions. Enter 0 only if exempt. This amount is not calculated automatically.",
     "minimumSource": "Official minimum-income guide",
     "firstDeclaration": "First-ever declaration of business income",
-    "businessScope": "Full-year estimate for business income only. Enter amounts excluding VAT and expenses excluding insurance entered separately.",
-    "article12Confirmed": "I qualify for employee taxation under Article 12(2)(f)",
-    "article12Help": "Confirm eligibility: written service contracts with up to 3 clients, or at least 75% of revenue from one; no commercial status, no separate business premises from your home, and no disqualifying concurrent salaried income. Insurance eligibility is assessed separately.",
-    "article12Required": "Confirm Article 12 eligibility to calculate this scenario, or use Self-Employed.",
+    "article12Help": "To qualify, you need written contracts with up to 3 clients, or at least 75% of revenue from one. You must have no commercial status, no business premises apart from your home and no disqualifying salaried job. Insurance eligibility is assessed separately.",
     "insuranceMethod": "Insurance arrangement",
     "categoryInsurance": "EFKA category",
     "article39Insurance": "Article 39(9)",
     "workerInsurance": "Actual worker contributions / year",
-    "article39Help": "Enter only your own annual contributions from your insurance records, including any additional contributions. Do not include the client/employer share.",
+    "article39Help": "Only your own share, with any additional contributions. Leave out the client’s share.",
     "actualWithholding": "Use actual tax withheld",
     "withheld": "Actual income tax withheld / year",
-    "withholdingHelp": "Otherwise assumes {{rate}} of all invoiced revenue. This is not universal: use the actual amount (including 0) when different. Withholding changes the settlement, not final income tax."
+    "withholdingHelp": "Otherwise {{rate}} of all revenue is assumed. Enter the actual amount, even 0, if yours differs. It changes the settlement, not the final tax.",
+    "expensesHelp": "Deductible, without VAT or EFKA.",
+    "withholding": "Tax withheld"
   },
   "results": {
     "breakdown": "Tax breakdown",
@@ -61,7 +60,15 @@
     "perYear": "/year",
     "emptyState": "Enter a monthly amount to see the result",
     "invalid": "Correct the highlighted fields to see your result.",
-    "paycheck": "1 of 14 paychecks a year"
+    "paycheck": "1 of 14 paychecks a year",
+    "adjust": "Adjust the estimate",
+    "adjustInvalid": "Something here needs correcting."
+  },
+  "notes": {
+    "selfEmployed": "A full year with business income only.",
+    "mplokaki": "Assumes you are taxed as an employee under Article 12(2)(f). If you do not qualify, choose “{{other}}”.",
+    "ike": "A full year with one office, for a sole member who manages the company and is paid only in dividends.",
+    "partnership": "A full year with one office and two partners who live in Greece. You are the general partner, liable without limit for the company’s debts."
   },
   "disclaimer": "2026 estimates for planning. Check the figures with an accountant before filing or choosing a business structure.",
   "breakdown": {
@@ -99,51 +106,46 @@
   },
   "footer": {
     "privacy": "Privacy",
-    "sources": "Assumptions & sources"
+    "sources": "Assumptions & sources",
+    "otherLanguage": "Ελληνικά"
   },
   "compare": {
     "emptyState": "Enter an offer amount to compare take-home income.",
     "offerDetails": "Offer details",
     "headline": "Compare take-home pay from an offer",
-    "subtitle": "Compare personal take-home from the same business revenue.",
-    "annualNetLabel": "Annual net income",
-    "monthlyEquiv": "Monthly equivalent (÷12)",
+    "subtitle": "The same revenue, five ways to work, for tax year 2026.",
     "actualPaycheck": "Actual paycheck",
-    "totalTaxes": "Annual taxes & contributions",
     "effectiveTaxRate": "Effective rate",
-    "defaults": "Personal take-home is shown before the new advance. The IKE has one office, distributes all available profits and pays no management fee.",
-    "basis": "The salary has the same yearly gross amount as the offer, paid as {{salaries}} salaries. Employer contributions are not included. To compare a monthly salary, enter {{salaries}} times that salary as the annual amount.",
-    "addScenarios": "Add scenarios",
+    "defaults": "Full-year estimates, before the new tax advance. The IKE has one office, distributes all available profits and pays no management fee.",
+    "basis": "The same yearly gross amount, paid as {{salaries}} salaries. Employer contributions are not included.",
     "resultDetails": "Details",
-    "includeEmployee": "Include employment",
-    "selfEmployedExpenses": "Extra sole proprietor expenses / month",
+    "selfEmployedExpenses": "Extra business expenses / month",
     "ikeExpenses": "Extra IKE expenses / month",
-    "expensesHelp": "Use deductible expenses for each business, excluding VAT and EFKA. Include accounting and other operating costs. Annual company registry fees are added automatically. Include any sole proprietor registry fee in that business’s expenses.",
-    "taxProfile": "Adjust the estimate",
-    "mplokakiBasis": "Invoice work assumes Article 12(2)(f) eligibility and uses the selected EFKA category. Shared expenses reduce personal take-home.",
+    "mplokakiBasis": "Uses the selected EFKA category. Shared expenses reduce your take-home, not the tax.",
     "ikeLevy": "IKE head office business levy / year",
     "partnershipExpenses": "Extra E.E. expenses / month",
     "partnershipLevy": "E.E. head office business levy / year",
-    "includePartnership": "Include an E.E. limited partnership with a second partner",
-    "partnershipBasis": "The E.E. comparison uses your net share and assumes full distribution. The example starts with a {{share}}%–{{otherShare}}% split, single-entry books and monthly EFKA of {{efka}} per partner. Taxes and contributions cover the company and both partners.",
+    "partnershipBasis": "Your net share with full distribution. Taxes and contributions cover the company and both partners.",
     "offerMonthly": "Fee before VAT / month",
     "offerAnnual": "Fee before VAT / year",
-    "commonExpenses": "Shared expenses / month (optional)",
-    "quickBasisFirst": "Tax year 2026 · Full year · First business opening.",
-    "quickBasis": "Tax year 2026 · Full-year estimate.",
-    "includeMplokaki": "Include invoice work if you qualify under Article 12",
+    "commonExpenses": "Shared expenses / month",
     "cashHeading": "Cash after the new tax advance",
     "personalCash": "Personal balance",
-    "companyCash": "Company cash after distribution"
+    "companyCash": "Company cash after distribution",
+    "netMonthly": "Net income / month",
+    "netAnnual": "Net income / year",
+    "salaryHelp": "To compare a salary, enter the yearly gross amount: {{salaries}} times the monthly one.",
+    "ifQualified": "If you qualify under Article 12(2)(f)",
+    "secondPartner": "With a second partner",
+    "ownRegistryFee": "With its registry fee, if there is one.",
+    "companyRegistryFee": "The registry fee is added automatically."
   },
   "a11y": {
     "skipToContent": "Skip to main content",
-    "period": "Period",
-    "language": "Language",
-    "theme": "Switch between light and dark"
+    "period": "Period"
   },
   "legal": {
-    "lastUpdated": "Last updated 20 November 2026",
+    "lastUpdated": "Last updated 26 December 2026",
     "privacy": {
       "title": "Privacy Policy",
       "whoWeAre": {
@@ -153,7 +155,7 @@
       "whatData": {
         "heading": "Calculator and browser settings",
         "calculations": "The calculator uses the figures you enter in browser memory and sends no calculation inputs or results to the host. PocketMath uses no analytics, advertising trackers, or user accounts.",
-        "preferences": "Your browser remembers your chosen language and theme in local storage to restore those settings on future visits. The settings stay on your device until you change them or clear the site data."
+        "preferences": "Your browser remembers your chosen language in local storage to restore it on future visits. It stays on your device until you change it or clear the site data. Light or dark follows your device."
       },
       "hosting": {
         "heading": "Website hosting",
@@ -175,8 +177,8 @@
   },
   "validation": {
     "required": "Enter a value.",
-    "annual-offer": "Enter an annual amount from 0 to 120,000,000.",
-    "amount": "Enter an amount from 0 to 10,000,000.",
+    "annual-offer": "Enter an annual amount from 0 to 120.000.000.",
+    "amount": "Enter an amount from 0 to 10.000.000.",
     "age": "Enter a whole-number age from 16 to 120.",
     "children": "Enter a whole number from 0 to 10.",
     "years": "Enter a whole number of years, at least 1.",
@@ -193,19 +195,17 @@
     "6th": "6th",
     "specialNote": "First 5 years only",
     "includesUnemployment": "Includes {{amount}}/month unemployment contribution.",
-    "additionalHelp": "Add any supplementary, lump-sum or other mandatory contributions not included in the category."
+    "additionalHelp": "Supplementary, lump-sum or other mandatory contributions outside the category."
   },
   "ike": {
-    "scope": "Full-year 2026 estimate for a sole member who also manages the company, with one office and dividends as their only income from the company. Enter revenue and deductible expenses excluding VAT. Insurance and the registry fee are calculated separately.",
-    "expenses": "Deductible expenses / month",
     "levyLabel": "Head office business levy / year",
-    "levy0": "€0 · Outside Attica, Islands Regional Unit or exempt",
-    "levy800": "€800 · Liable office, up to 200,000 residents",
-    "levy1000": "€1,000 · Liable office, over 200,000 residents",
-    "distribution": "Share of available profit distributed (%)",
+    "levy0": "Not due",
+    "levy800": "Up to 200.000 residents",
+    "levy1000": "Over 200.000 residents",
+    "distribution": "Profit distributed (%)",
     "reducedPrepayment": "Eligible for the reduced tax advance ({{rate}})",
     "reducedHelp": "Available for an eligible new company’s first three tax years. The standard {{rate}} applies to conversions and mergers.",
-    "taxes": "Taxes, business levy & EFKA",
+    "taxes": "Taxes, levy & EFKA",
     "net": "Net amount to owner",
     "gemi": "GEMI registry fee",
     "taxableProfit": "Taxable company profit",
@@ -222,18 +222,20 @@
     "companyBalance": "IKE balance after distribution and tax advance",
     "companyBalanceHelp": "Estimate before crediting any previous advance. A negative balance shows the company would need additional liquidity in this scenario.",
     "transition": "The IKE estimate excludes any extra personal tax that may apply if you continue the same activity from a former sole proprietorship.",
-    "efkaHelp": "Special-category eligibility depends on your insurance history. Incorporation does not restart the first five years."
+    "efkaHelp": "The special category depends on your insurance history. A new IKE does not restart its five years.",
+    "levyHelp": "Due only for offices in Attica, except its Islands Regional Unit and exempt cases.",
+    "distributionShort": "Profit distributed",
+    "rest": "Kept in the company & registry fee"
   },
   "partnership": {
-    "scope": "Full-year 2026 estimate for an E.E. limited partnership with two Greek-resident individual partners, one office and partner income from profit distributions. Enter revenue and expenses excluding VAT. EFKA and the registry fee are calculated separately.",
     "bookkeeping": "Bookkeeping",
     "singleEntry": "Single-entry (0% on distributions)",
     "doubleEntry": "Double-entry ({{rate}} on distributions)",
     "share": "Your share of profits (%)",
-    "partnerEfka": "Your EFKA contributions / month",
-    "otherPartnerEfka": "Limited partner’s EFKA contributions / month",
-    "efkaHelp": "Insurance coverage applies even to a limited partner with 1%. Enter the paid contributions for each partner that the partnership bears and can deduct. Concurrent salaried employment or pension status can affect total insurance costs.",
-    "taxes": "Taxes, levy and contributions for the company and both partners",
+    "partnerEfka": "Your EFKA / month",
+    "otherPartnerEfka": "Limited partner’s EFKA / month",
+    "efkaHelp": "Due even with a 1% share. A salaried job or a pension can change it.",
+    "taxes": "Taxes, levy & EFKA for both partners",
     "partnerEfkaCost": "Your EFKA contributions",
     "otherPartnerEfkaCost": "Limited partner’s EFKA contributions",
     "retainedProfit": "Profit retained by the partnership",
@@ -244,6 +246,8 @@
     "shortfall": "Your estimated share of funding the loss",
     "shortfallHelp": "The estimate uses the same percentages for funding a loss and distributing profits.",
     "companyBalance": "Partnership balance after distribution and advance",
-    "liability": "This estimate assumes you are the general partner and can be personally liable without limit for partnership debts. The other person is the limited partner."
+    "rest": "Other partner, company & registry fee",
+    "partnerEfkaHelp": "What the company pays and deducts.",
+    "shareShort": "Your share"
   }
 }

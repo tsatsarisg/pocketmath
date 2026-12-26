@@ -1,7 +1,7 @@
 // Fields that both company types (IKE and E.E.) and the comparison ask for.
 import { useTranslation } from 'react-i18next'
 
-import { formatRate } from '@/shared/format'
+import { formatMoney, formatRate } from '@/shared/format'
 import {
   CORPORATE_PREPAYMENT_RATE,
   CORPORATE_PREPAYMENT_RATE_REDUCED,
@@ -22,7 +22,11 @@ export function HeadOfficeLevyField({ label }: { label?: string }) {
       label={label ?? t('ike.levyLabel')}
       value={field.state.value}
       onChange={field.handleChange}
-      options={HEAD_OFFICE_LEVIES.map((levy) => ({ value: levy, label: t(`ike.levy${levy}`) }))}
+      options={HEAD_OFFICE_LEVIES.map((levy) => ({
+        value: levy,
+        label: `${formatMoney(levy)} · ${t(`ike.levy${levy}`)}`,
+      }))}
+      hint={t('ike.levyHelp')}
     />
   )
 }
@@ -32,7 +36,7 @@ export function ReducedPrepaymentField() {
   return (
     <CheckField>
       {t('ike.reducedPrepayment', { rate: formatRate(CORPORATE_PREPAYMENT_RATE_REDUCED) })}
-      <span className="block text-muted">{t('ike.reducedHelp', { rate: formatRate(CORPORATE_PREPAYMENT_RATE) })}</span>
+      <small>{t('ike.reducedHelp', { rate: formatRate(CORPORATE_PREPAYMENT_RATE) })}</small>
     </CheckField>
   )
 }

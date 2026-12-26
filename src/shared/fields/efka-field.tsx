@@ -8,8 +8,13 @@ import { getAnnualEfka, getAvailableCategories, getMonthlyEfka } from '@/tax/efk
 import { useFieldContext } from './field-context'
 import { SelectField } from './select-field'
 
-/** With `years`, leaves out categories that are not available after this many years in business. */
-export function EfkaField({ years = '' }: { years?: string }) {
+interface EfkaFieldProps {
+  /** Leaves out categories that are not available after this many years in business. */
+  years?: string
+  help?: string
+}
+
+export function EfkaField({ years = '', help = '' }: EfkaFieldProps) {
   const { t } = useTranslation()
   const field = useFieldContext<EfkaCategoryId>()
   const unemployment = t('efka.includesUnemployment', { amount: formatMoney(UNEMPLOYMENT_CONTRIBUTION_MONTHLY) })
@@ -22,7 +27,7 @@ export function EfkaField({ years = '' }: { years?: string }) {
         value: category,
         label: `${t(`efka.${category}`)} · ${formatMoney(getMonthlyEfka(category))}${t('results.perMonth')}${category === 'special' ? ` (${t('efka.specialNote')})` : ''}`,
       }))}
-      hint={`${formatMoney(getAnnualEfka(field.state.value))}${t('results.perYear')}. ${unemployment}`}
+      hint={`${formatMoney(getAnnualEfka(field.state.value))}${t('results.perYear')}. ${unemployment} ${help}`.trim()}
     />
   )
 }

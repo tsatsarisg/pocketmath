@@ -5,7 +5,9 @@ A static Next.js site on GitHub Pages at https://tsatsarisg.github.io/pocketmath
 - Keep calculations in pure functions, apart from the React hooks. Tax rules live only in `src/tax`; update `docs/tax-formulas.md` with them.
 - Amounts and rates set by law live only in `src/tax/constants.ts`. Texts take them as values, such as `{{rate}}`.
 - Read what is typed in a number field only through `src/shared/parse.ts`. The tax code trusts the numbers it gets.
-- Glass is only for what floats: the header, the phone tab bar and the lens. Content sits on solid cards.
+- Glass is only for what floats: the header on wide screens, the phone tab bar and the lens. Content sits on solid cards.
+- Put the answer first: the one amount it needs, the answer, then the details, closed and with their usual answers.
+- Style components with plain CSS classes in `globals.css`. Use Tailwind utilities only to place things: grids, gaps and margins.
 - Build forms with TanStack Form, through `useAppForm`, `withForm` and `withFieldGroup` from `src/shared/form.ts`. Build controls with UI SDK (`@ui-sdk/react`), whose guides are in `node_modules/@ui-sdk/react/docs`.
 - Add every text in Greek and English, and every page under both `app/(el)` and `app/(en)/en`, and `site/pages.ts`, which the sitemap is made from.
 - Write TypeScript only, also for scripts. Node runs them directly, so imports there need the `.ts` ending.

@@ -4,8 +4,9 @@
 
 A Greek tax calculator for employees, sole proprietors, mplokaki workers,
 single-member IKE owners and general partners of an E.E. with one limited
-partner. The comparison opens with the offer and optional shared expenses.
-It starts from a full-year, first-opening scenario and offers E.E. as an option.
+partner. Both pages need one amount for an answer. Everything else starts from
+common answers, under "Adjust the estimate". The comparison ranks all five work
+types and starts from the amount in the calculator, in a full first year.
 
 ## Development
 
@@ -24,8 +25,8 @@ Headless WebKit does not draw the glass blur, so check that in Safari or Chrome.
 
 ## Structure
 
-- `src/app`: routes, the document around every page (`site-shell.tsx`) and the design tokens in `globals.css`
-- `src/site`: what all pages share: header, footer, theme, the 404 page, the page list with its titles and the site address
+- `src/app`: routes, the document around every page (`site-shell.tsx`), and the design tokens and component styles in `globals.css`
+- `src/site`: what all pages share: header, footer, the 404 page, the page list with its titles and the site address
 - `src/features`: one folder for each work type, the calculator, the comparison and the privacy page
 - `src/tax`: the tax rules, explained in [`docs/tax-formulas.md`](docs/tax-formulas.md). It knows nothing about React or the pages
 - `src/shared`: the form setup ([TanStack Form](https://tanstack.com/form/latest)), fields and controls ([UI SDK](https://ui-sdk.dev/docs)), number parsing and formatting that several features use
@@ -50,8 +51,8 @@ pinned workflow actions, and a weekly workflow checks for known vulnerabilities.
 
 ## Security and privacy
 
-Calculations run in the browser. There is no backend and no analytics; only the language and theme
-are stored, on the device. `pnpm build` adds the hashes of each page's inline scripts to its content
+Calculations run in the browser. There is no backend and no analytics; only the language
+is stored, on the device. What someone types is kept in memory while they move between pages, and a reload clears it. `pnpm build` adds the hashes of each page's inline scripts to its content
 security policy. [SECURITY.md](.github/SECURITY.md) has the details, the known limits and how to report a problem.
 
 ## License

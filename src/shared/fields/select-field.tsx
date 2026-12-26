@@ -43,22 +43,22 @@ export function SelectField<Value extends string | number>({
         }}
         presentation="auto"
       >
-        <SelectTrigger className="control flex cursor-pointer items-center justify-between gap-2 text-left">
-          <SelectValue className="truncate" />
-          <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
+        <SelectTrigger className="control select-trigger">
+          <SelectValue />
+          <ChevronsUpDown aria-hidden="true" />
         </SelectTrigger>
         <SelectContent className="select-list" sideOffset={6} collisionPadding={16}>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value} label={item.label} className="select-option">
               {item.label}
               <SelectItemIndicator>
-                <Check aria-hidden="true" className="size-4 shrink-0 text-accent" />
+                <Check aria-hidden="true" />
               </SelectItemIndicator>
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      {hint !== undefined && <FieldDescription className="text-xs leading-relaxed text-muted">{hint}</FieldDescription>}
+      {hint !== undefined && <FieldDescription className="field-hint">{hint}</FieldDescription>}
     </Field>
   )
 }

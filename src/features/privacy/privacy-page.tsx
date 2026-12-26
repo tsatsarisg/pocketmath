@@ -19,7 +19,7 @@ export function PrivacyPage() {
   return (
     <article className="mx-auto max-w-2xl">
       <PageHeading title={t('legal.privacy.title')} description={t('legal.lastUpdated')} />
-      <div className="space-y-8 rounded-card bg-surface p-5 leading-relaxed text-pretty shadow-card sm:p-8">
+      <div className="card space-y-8 leading-relaxed text-pretty">
         <Section heading={t('legal.privacy.whoWeAre.heading')}>
           <p>{t('legal.privacy.whoWeAre.text')}</p>
         </Section>

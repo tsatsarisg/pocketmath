@@ -17,12 +17,12 @@ export interface SelfEmployedFields {
 
 export const SELF_EMPLOYED_FIELDS: SelfEmployedFields = {
   monthly: '',
-  expenses: '0',
+  expenses: '',
   years: '1',
   age: '35',
-  children: '0',
+  children: '',
   efka: '1st',
-  additionalInsurance: '0',
+  additionalInsurance: '',
   minimumIncome: '',
   firstDeclaration: true,
 }
@@ -52,7 +52,7 @@ export function estimateSelfEmployed(fields: SelfEmployedFields) {
     yearsInBusiness: [fields.years, 'years'],
     age: [fields.age, 'age'],
     children: [fields.children, 'children'],
-    additionalMonthlyInsurance: [fields.additionalInsurance, 'amount'],
+    additionalMonthlyInsurance: [fields.additionalInsurance, 'contributions'],
     minimumTaxableIncome: [applicableMinimumIncome(fields.minimumIncome, fields.years), 'amount'],
   })
   if (!numbers) {

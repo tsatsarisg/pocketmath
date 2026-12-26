@@ -6,6 +6,8 @@ interface FieldRule {
   exclusive?: boolean
   /** The amount a form starts from. It is larger, and shows no error while it is empty. */
   main?: boolean
+  /** Counts as zero while it is empty, so nobody has to delete a zero before typing. */
+  optional?: boolean
   /** The text under `validation` that explains the limits. */
   error: string
 }
@@ -15,11 +17,12 @@ const EUROS = { kind: 'euros', min: 0, max: 10_000_000, error: 'amount' } as con
 /** Every type of number field. `NumberField` takes its keyboard and euro sign from here too. */
 export const FIELD_RULES = {
   monthly: { ...EUROS, main: true },
-  expenses: EUROS,
+  expenses: { ...EUROS, optional: true },
+  contributions: { ...EUROS, optional: true },
   amount: EUROS,
   'annual-offer': { kind: 'euros', min: 0, max: 120_000_000, main: true, error: 'annual-offer' },
   age: { kind: 'whole', min: 16, max: 120, error: 'age' },
-  children: { kind: 'whole', min: 0, max: 10, error: 'children' },
+  children: { kind: 'whole', min: 0, max: 10, optional: true, error: 'children' },
   years: { kind: 'whole', min: 1, max: Number.MAX_SAFE_INTEGER, error: 'years' },
   percentage: { kind: 'percent', min: 0, max: 100, error: 'percentage' },
   profitShare: { kind: 'percent', min: 0, max: 100, exclusive: true, error: 'profitShare' },
@@ -49,10 +52,11 @@ function toNumber(value: string, kind: FieldRule['kind']) {
 
 /** The one check of a number field: gives its number, or the name of what is wrong with it. */
 export function readField(value: string, field: NumericField): number | FieldError {
+  const rule: FieldRule & { error: FieldError } = FIELD_RULES[field]
+  const { kind, min, max, exclusive = false, optional = false, error } = rule
   if (isBlank(value)) {
-    return 'required'
+    return optional ? 0 : 'required'
   }
-  const { kind, min, max, exclusive = false, error }: FieldRule & { error: FieldError } = FIELD_RULES[field]
   const number = toNumber(value, kind)
   const inRange = exclusive ? number > min && number < max : number >= min && number <= max
   return inRange && (kind !== 'whole' || Number.isInteger(number)) ? number : error
@@ -66,10 +70,10 @@ export function parseField(value: string, field: NumericField): number | null {
 export const fieldRule = (field: NumericField): FieldRule => FIELD_RULES[field]
 
 /** The checks a form runs when a number field appears and each time it changes. */
-export function numeric(field: NumericField, { optional = false } = {}) {
-  const canBeBlank = optional || fieldRule(field).main === true
+export function numeric(field: NumericField) {
+  const { main = false } = fieldRule(field)
   const check = ({ value }: { value: string }) => {
-    const result = canBeBlank && isBlank(value) ? 0 : readField(value, field)
+    const result = main && isBlank(value) ? 0 : readField(value, field)
     return typeof result === 'string' ? result : undefined
   }
   return { onMount: check, onChange: check }
