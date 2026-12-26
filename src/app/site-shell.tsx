@@ -2,14 +2,14 @@ import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
-import { Footer } from '@/features/navigation/footer'
-import { Header } from '@/features/navigation/header'
-import { THEME_SCRIPT } from '@/features/navigation/theme'
 import type { Language } from '@/i18n/address'
 import { LanguageProvider } from '@/i18n/language'
-import { pageText } from '@/shared/pages'
-import { BASE_PATH, SITE_URL } from '@/shared/site'
-import { LiveControls } from '@/shared/ui/live-controls'
+import { Footer } from '@/site/footer'
+import { Header } from '@/site/header'
+import { LiveControls } from '@/site/live-controls'
+import { pageText } from '@/site/pages'
+import { THEME_SCRIPT } from '@/site/theme'
+import { BASE_PATH, SITE_URL } from '@/site/url'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

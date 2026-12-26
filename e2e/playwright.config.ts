@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
-import { BASE_PATH } from './src/shared/site'
+import { BASE_PATH } from '../src/site/url'
 
 const PORT = 4320
 const SITE = `http://localhost:${PORT}${BASE_PATH}/`
@@ -15,14 +15,14 @@ const apple = (width: number, height: number, touch = true) => ({
 })
 
 export default defineConfig({
-  testDir: 'e2e',
+  outputDir: 'test-results',
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? 'github' : 'list',
   use: { baseURL: SITE, trace: 'retain-on-failure' },
   // Tests run against the built site, so run `pnpm build` first.
-  webServer: { command: 'pnpm preview', env: { PORT: String(PORT) }, url: SITE, reuseExistingServer: !ci },
+  webServer: { command: 'pnpm preview', cwd: '..', env: { PORT: String(PORT) }, url: SITE, reuseExistingServer: !ci },
   projects: [
     { name: 'iPhone SE', use: apple(375, 667) },
     { name: 'iPhone', use: apple(402, 874) },

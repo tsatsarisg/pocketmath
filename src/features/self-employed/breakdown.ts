@@ -1,9 +1,9 @@
 import type { TFunction } from 'i18next'
 
-import { NEW_BUSINESS_MAX_REVENUE } from '@/lib/tax/constants'
-import type { SelfEmployedResult } from '@/lib/tax/self-employed'
 import { formatMoney, formatPercent, formatRate } from '@/shared/format'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
+import { NEW_BUSINESS_MAX_REVENUE } from '@/tax/constants'
+import type { SelfEmployedResult } from '@/tax/self-employed'
 
 export function selfEmployedRows(t: TFunction, result: SelfEmployedResult): (BreakdownRow | false)[] {
   return [

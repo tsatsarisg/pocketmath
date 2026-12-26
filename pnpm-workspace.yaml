@@ -1,7 +1,8 @@
 engineStrict: true
+registry: https://registry.npmjs.org/
 
 # https://pnpm.io/supply-chain-security
-# pnpm 11+ reads install settings here, not in .npmrc.
+# pnpm 11+ reads install settings here, so there is no .npmrc.
 
 # Pin additions exactly and enforce peer compatibility.
 savePrefix: ''

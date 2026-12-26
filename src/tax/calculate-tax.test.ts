@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { calculateTax } from '../calculate-tax'
+import { calculateTax } from './calculate-tax'
 
 const tax = (income: number, children = 0, age = 35) => calculateTax(income, children, age).grossTax
 

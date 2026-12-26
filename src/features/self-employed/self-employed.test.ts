@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getAnnualEfka } from '@/lib/tax/efka'
+import { getAnnualEfka } from '@/tax/efka'
 
 import { eligibleEfka, estimateSelfEmployed, SELF_EMPLOYED_FIELDS } from './self-employed'
 

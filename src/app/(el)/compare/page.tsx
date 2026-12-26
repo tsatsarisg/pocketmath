@@ -1,5 +1,5 @@
 import { ComparePage } from '@/features/compare/compare-page'
-import { pageMetadata } from '@/shared/pages'
+import { pageMetadata } from '@/site/pages'
 
 export const metadata = pageMetadata('/compare', 'el')
 

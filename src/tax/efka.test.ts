@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getAnnualEfka, getAvailableCategories, getMonthlyEfka } from '../efka'
+import { getAnnualEfka, getAvailableCategories, getMonthlyEfka } from './efka'
 
 const STANDARD = ['1st', '2nd', '3rd', '4th', '5th', '6th'] as const
 

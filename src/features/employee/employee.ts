@@ -1,5 +1,5 @@
-import { calculateEmployee } from '@/lib/tax/employee'
 import { parseFields } from '@/shared/parse'
+import { calculateEmployee } from '@/tax/employee'
 
 export const EMPLOYEE_FIELDS = { monthly: '', children: '0', age: '35' }
 export type EmployeeFields = typeof EMPLOYEE_FIELDS

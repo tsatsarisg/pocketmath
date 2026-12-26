@@ -1,10 +1,10 @@
 import type { TFunction } from 'i18next'
 
-import { EMPLOYEE_SS_RATE, EMPLOYER_SS_RATE } from '@/lib/tax/constants'
-import type { EmployeeResult } from '@/lib/tax/employee'
 import { formatPercent, formatRate } from '@/shared/format'
 import type { Period } from '@/shared/period'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
+import { EMPLOYEE_SS_RATE, EMPLOYER_SS_RATE } from '@/tax/constants'
+import type { EmployeeResult } from '@/tax/employee'
 
 export function employeeRows(t: TFunction, result: EmployeeResult, period: Period): (BreakdownRow | false)[] {
   return [

@@ -1,9 +1,9 @@
 import type { TFunction } from 'i18next'
 
-import { CORPORATE_TAX_RATE } from '@/lib/tax/constants'
-import type { PartnershipResult } from '@/lib/tax/partnership'
 import { formatRate } from '@/shared/format'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
+import { CORPORATE_TAX_RATE } from '@/tax/constants'
+import type { PartnershipResult } from '@/tax/partnership'
 
 export function partnershipRows(t: TFunction, result: PartnershipResult): (BreakdownRow | false)[] {
   return [

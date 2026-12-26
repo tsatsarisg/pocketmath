@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { extname } from 'node:path'
 
-import { BASE_PATH } from '../src/shared/site.ts'
+import { BASE_PATH } from '../src/site/url.ts'
 
 const PORT = Number(process.env['PORT'] ?? 4320)
 const out = new URL('../out/', import.meta.url)

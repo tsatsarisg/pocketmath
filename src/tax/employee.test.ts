@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { calculateEmployee } from '../employee'
+import { calculateEmployee } from './employee'
 
 describe('employee in tax year 2026', () => {
   it('takes contributions and tax off 14 salaries', () => {

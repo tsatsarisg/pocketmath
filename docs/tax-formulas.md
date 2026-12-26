@@ -1,6 +1,6 @@
 # Greek tax and insurance calculations — tax year 2026
 
-Baseline reviewed September 2026. Single-member IKE rules reviewed 20 November 2026. This is a full-year scenario calculator, not a tax-return engine. Every amount and rate below is in `src/lib/tax/constants.ts`, and the texts on the site take them from there. Monthly business income assumes 12 equal months; employee salary assumes 14 equal salary units. Amounts exclude VAT. The sole proprietor and invoice scenarios treat the modelled contributions as deductible.
+Baseline reviewed September 2026. Single-member IKE rules reviewed 20 November 2026. This is a full-year scenario calculator, not a tax-return engine. Every amount and rate below is in `src/tax/constants.ts`, and the texts on the site take them from there. Monthly business income assumes 12 equal months; employee salary assumes 14 equal salary units. Amounts exclude VAT. The sole proprietor and invoice scenarios treat the modelled contributions as deductible.
 
 ## Income tax
 

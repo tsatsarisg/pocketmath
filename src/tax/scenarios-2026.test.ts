@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { compareAll } from '../compare'
-import { calculateEmployee } from '../employee'
-import { calculateMplokaki } from '../mplokaki'
-import { calculateSelfEmployed } from '../self-employed'
+import { compareAll } from './compare'
+import { calculateEmployee } from './employee'
+import { calculateMplokaki } from './mplokaki'
+import { calculateSelfEmployed } from './self-employed'
 
 const business = {
   annualRevenue: 10000,

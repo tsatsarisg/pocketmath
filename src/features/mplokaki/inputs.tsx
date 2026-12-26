@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 
-import { MPLOKAKI_WITHHOLDING_RATE } from '@/lib/tax/constants'
 import { CheckField } from '@/shared/fields/check-field'
 import { EfkaField } from '@/shared/fields/efka-field'
 import { NumberField } from '@/shared/fields/number-field'
@@ -8,6 +7,7 @@ import { formatRate } from '@/shared/format'
 import { Hint } from '@/shared/ui/hint'
 import { SegmentedControl } from '@/shared/ui/segmented-control'
 import type { SetFields } from '@/shared/use-fields'
+import { MPLOKAKI_WITHHOLDING_RATE } from '@/tax/constants'
 
 import type { MplokakiFields } from './mplokaki'
 

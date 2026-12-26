@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { taxCredit } from '../tax-credit'
+import { taxCredit } from './tax-credit'
 
 describe('Article 16 credit', () => {
   it.each([777, 900, 1120, 1340, 1580, 1780, 2000, 2220])('base credit %s at the threshold', (credit) => {

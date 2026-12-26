@@ -1,7 +1,7 @@
-import { isEfkaAvailable } from '@/lib/tax/efka'
-import type { EfkaCategoryId } from '@/lib/tax/schemas'
-import { calculateSelfEmployed, minimumIncomeApplies } from '@/lib/tax/self-employed'
 import { parseField, parseFields } from '@/shared/parse'
+import { isEfkaAvailable } from '@/tax/efka'
+import type { EfkaCategoryId } from '@/tax/schemas'
+import { calculateSelfEmployed, minimumIncomeApplies } from '@/tax/self-employed'
 
 export interface SelfEmployedFields {
   monthly: string

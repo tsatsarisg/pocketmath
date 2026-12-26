@@ -1,11 +1,11 @@
-import type { HeadOfficeLevy } from '@/lib/tax/constants'
+import { parseField, parseFields } from '@/shared/parse'
+import type { HeadOfficeLevy } from '@/tax/constants'
 import {
   calculatePartnership,
   DEFAULT_PARTNER_MONTHLY_EFKA,
   DEFAULT_PARTNER_PROFIT_SHARE,
   type PartnershipBookkeeping,
-} from '@/lib/tax/partnership'
-import { parseField, parseFields } from '@/shared/parse'
+} from '@/tax/partnership'
 
 /** How the company is set up. The comparison asks for this too. */
 export interface PartnershipSetup {

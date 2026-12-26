@@ -1,10 +1,10 @@
 import { clsx } from 'clsx'
 import { useTranslation } from 'react-i18next'
 
-import { SALARY_MONTHS } from '@/lib/tax/constants'
 import { formatMoney, formatPercent } from '@/shared/format'
 import { Breakdown, type BreakdownRow } from '@/shared/ui/breakdown'
 import { Disclosure } from '@/shared/ui/disclosure'
+import { SALARY_MONTHS } from '@/tax/constants'
 
 import type { RankedOption } from './comparison'
 

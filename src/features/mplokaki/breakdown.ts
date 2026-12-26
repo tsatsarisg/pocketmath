@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next'
 
-import type { MplokakiResult } from '@/lib/tax/mplokaki'
 import { formatPercent } from '@/shared/format'
 import type { BreakdownRow } from '@/shared/ui/breakdown'
+import type { MplokakiResult } from '@/tax/mplokaki'
 
 export function mplokakiRows(t: TFunction, result: MplokakiResult): (BreakdownRow | false)[] {
   const owes = result.balanceDue > 0

@@ -1,13 +1,13 @@
 // Fields that both company types (IKE and E.E.) and the comparison ask for.
 import { useTranslation } from 'react-i18next'
 
+import { formatRate } from '@/shared/format'
 import {
   CORPORATE_PREPAYMENT_RATE,
   CORPORATE_PREPAYMENT_RATE_REDUCED,
   HEAD_OFFICE_LEVIES,
   type HeadOfficeLevy,
-} from '@/lib/tax/constants'
-import { formatRate } from '@/shared/format'
+} from '@/tax/constants'
 
 import { CheckField } from './check-field'
 import { SelectField } from './select-field'

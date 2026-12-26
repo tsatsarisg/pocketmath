@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { compareAll } from '../compare'
-import { calculateIke } from '../ike'
+import { compareAll } from './compare'
+import { calculateIke } from './ike'
 
 describe('single-member IKE in tax year 2026', () => {
   it('taxes company profit before the business levy and distributes profit after the reserve', () => {

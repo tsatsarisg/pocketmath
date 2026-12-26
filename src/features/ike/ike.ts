@@ -1,7 +1,7 @@
-import type { HeadOfficeLevy } from '@/lib/tax/constants'
-import { calculateIke } from '@/lib/tax/ike'
-import type { EfkaCategoryId } from '@/lib/tax/schemas'
 import { parseFields } from '@/shared/parse'
+import type { HeadOfficeLevy } from '@/tax/constants'
+import { calculateIke } from '@/tax/ike'
+import type { EfkaCategoryId } from '@/tax/schemas'
 
 export interface IkeFields {
   monthly: string
