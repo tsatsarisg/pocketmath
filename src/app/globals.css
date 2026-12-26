@@ -42,7 +42,8 @@
   --glass-shadow: light-dark(rgb(25 45 90 / 20%), rgb(0 0 0 / 55%));
   --glass-blur: blur(22px) saturate(190%);
 
-  --card-padding: 1.25rem;
+  /* The `vw` limits here and below only count for very large text: the space around it stops growing with it. */
+  --card-padding: min(1.25rem, 6.25vw);
   --ease-glide: cubic-bezier(0, 0.55, 0.45, 1);
 
   @media (width >= 40rem) {
@@ -104,6 +105,7 @@
     min-block-size: 100svh;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
   }
   /* One soft light at the top gives the glass something to bend. */
   body::before {
@@ -125,7 +127,7 @@
 
 @layer components {
   .shell {
-    inline-size: min(70rem, 100% - 2 * max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)));
+    inline-size: min(70rem, 100% - 2 * max(min(1rem, 5vw), env(safe-area-inset-left), env(safe-area-inset-right)));
     margin-inline: auto;
   }
   .text-link {
@@ -166,7 +168,7 @@
     padding-block-end: 1.5rem;
 
     & h1 {
-      font-size: clamp(1.875rem, 5vw, 3.25rem);
+      font-size: clamp(min(1.875rem, 12vw), 5vw, 3.25rem);
       font-weight: 700;
       line-height: 1.08;
       letter-spacing: -0.025em;
@@ -366,13 +368,14 @@
     justify-content: space-between;
     gap: 0 1rem;
     min-block-size: 3.5rem;
-    padding: 0.625rem 1.25rem;
+    padding: 0.625rem min(1.25rem, 6.25vw);
     font-weight: 500;
     line-height: 1.375;
 
     /* The amount only moves below the name when the name would get too little room. */
     & > span {
       flex: 1 1 6rem;
+      min-inline-size: 0;
     }
     & strong {
       font-size: 1.125rem;
