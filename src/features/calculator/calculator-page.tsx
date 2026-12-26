@@ -19,8 +19,11 @@ import { ResultsPlaceholder } from '@/shared/ui/results-placeholder'
 import { type Mode, MODES, type ModeView } from './mode'
 import { Results } from './results'
 
-/** Every work type keeps its own fields, so nothing is lost when switching between them. */
-function useModes(): Record<Mode, ModeView> {
+/**
+ * Every work type keeps its own fields, so nothing is lost when switching between them.
+ * Each gives a function, so only the chosen one is estimated.
+ */
+function useModes(): Record<Mode, () => ModeView> {
   return {
     employee: useEmployee(),
     'self-employed': useSelfEmployed(),
@@ -34,7 +37,7 @@ export function CalculatorPage() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<Mode>('employee')
   const [period, setPeriod] = useState<Period>('monthly')
-  const { inputs, hasInput, problem = t('results.invalid'), result } = useModes()[mode]
+  const { inputs, hasInput, problem = t('results.invalid'), result } = useModes()[mode]()
 
   return (
     <>

@@ -9,6 +9,13 @@ import {
 } from './constants'
 import { roundMoney } from './money'
 
+/** What the tax scale depends on, besides the income. */
+export interface Person {
+  age?: number | undefined
+  children?: number | undefined
+}
+export const DEFAULT_AGE = 35
+
 /** Article 15 scale, including family and youth rates, also applies to business profits. */
 function buildBrackets(children: number, age: number): TaxBracket[] {
   return STANDARD_BRACKETS.map((bracket, index) => {

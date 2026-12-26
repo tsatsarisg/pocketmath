@@ -36,7 +36,7 @@ export const PARTNERSHIP_FIELDS: PartnershipFields = {
   ...PARTNERSHIP_SETUP,
   monthly: '',
   distribution: '100',
-  reducedPrepayment: false,
+  reducedPrepayment: true,
 }
 
 export function readPartnershipSetup(setup: PartnershipSetup) {

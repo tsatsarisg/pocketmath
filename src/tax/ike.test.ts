@@ -58,7 +58,7 @@ describe('single-member IKE in tax year 2026', () => {
   })
 
   it('uses independent business expenses and the selected IKE levy in comparisons', () => {
-    const result = compareAll(3_000, 14_000, {
+    const result = compareAll(36_000, 14_000, {
       annualSelfEmployedExpenses: 3_000,
       annualIkeExpenses: 5_000,
       ikeHeadOfficeLevy: 800,
@@ -69,6 +69,6 @@ describe('single-member IKE in tax year 2026', () => {
       headOfficeLevy: 800,
     })
     expect(result.ike.annualNet).toBe(ike.annualNet)
-    expect(result['self-employed'].annualNet).toBeLessThan(compareAll(3_000, 14_000)['self-employed'].annualNet)
+    expect(result['self-employed'].annualNet).toBeLessThan(compareAll(36_000, 14_000)['self-employed'].annualNet)
   })
 })

@@ -1,31 +1,31 @@
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field'
+import { Input } from '@ui-sdk/react/input'
 import { clsx } from 'clsx'
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FIELD_RULES, isBlank, type NumericField, validateField } from '@/shared/parse'
+import { type FieldError as ErrorName, fieldRule, type NumericField } from '@/shared/parse'
 
-import { Field } from './field'
+import { useFieldContext } from './field-context'
 
 interface NumberFieldProps {
-  field: NumericField
+  kind: NumericField
   label: string
-  value: string
-  onChange: (value: string) => void
   placeholder?: string
-  optional?: boolean
+  /** For an amount that is shown differently from how it was typed. */
+  value?: string
+  onChange?: (value: string) => void
 }
 
-export function NumberField({ field, label, value, onChange, placeholder = '0', optional = false }: NumberFieldProps) {
-  const id = useId()
+export function NumberField({ kind, label, placeholder = '0', value, onChange }: NumberFieldProps) {
   const { t } = useTranslation()
-  // The main amount starts empty, so it only shows an error once something is typed.
-  const main = field === 'monthly' || field === 'annual-offer'
-  const error = (main || optional) && isBlank(value) ? undefined : validateField(value, field)
-  const { kind } = FIELD_RULES[field]
-  const euros = kind === 'euros'
+  const field = useFieldContext<string>()
+  const error = field.state.meta.errors[0] as ErrorName | undefined
+  const { kind: unit, main = false } = fieldRule(kind)
+  const euros = unit === 'euros'
 
   return (
-    <Field id={id} label={label} wide={main} error={error && t(`validation.${error}`)}>
+    <Field invalid={error !== undefined} className={clsx('field', main && 'col-span-full')}>
+      <FieldLabel className="field-label">{label}</FieldLabel>
       <div className="relative">
         {euros && (
           <span
@@ -35,19 +35,21 @@ export function NumberField({ field, label, value, onChange, placeholder = '0', 
             €
           </span>
         )}
-        <input
-          id={id}
-          type="text"
-          inputMode={kind === 'whole' ? 'numeric' : 'decimal'}
+        <Input
+          inputMode={unit === 'whole' ? 'numeric' : 'decimal'}
           autoComplete="off"
-          value={value}
+          value={value ?? field.state.value}
           placeholder={placeholder}
-          aria-invalid={error !== undefined}
-          aria-describedby={error && `${id}-error`}
-          onChange={(event) => onChange(event.target.value)}
+          onValueChange={(next) => (onChange ?? field.handleChange)(next)}
+          onBlur={field.handleBlur}
           className={clsx('control tabular-nums', euros && 'pl-10', main && 'min-h-14 text-xl font-semibold')}
         />
       </div>
+      {error && (
+        <FieldError match className="text-sm text-danger">
+          {t(`validation.${error}`)}
+        </FieldError>
+      )}
     </Field>
   )
 }

@@ -3,37 +3,34 @@ import {
   CORPORATE_PREPAYMENT_RATE_REDUCED,
   CORPORATE_TAX_RATE,
   DIVIDEND_TAX_RATE,
-  HEAD_OFFICE_LEVIES,
+  type EfkaCategoryId,
+  type HeadOfficeLevy,
   IKE_ANNUAL_GEMI_FEE,
   IKE_LEGAL_RESERVE_RATE,
 } from './constants'
 import { getAnnualEfka } from './efka'
 import { roundMoney } from './money'
-import { AmountSchema, EfkaCategoryIdSchema } from './schemas'
-import { z } from './zod'
 
-const IkeInputSchema = z.object({
-  annualRevenue: AmountSchema,
-  annualExpenses: AmountSchema.default(0),
-  efkaCategory: EfkaCategoryIdSchema.default('1st'),
-  additionalMonthlyInsurance: AmountSchema.default(0),
-  headOfficeLevy: z.literal(HEAD_OFFICE_LEVIES).default(0),
-  reducedPrepayment: z.boolean().default(false),
-  distributionPercent: AmountSchema.max(100).default(100),
-})
+interface IkeInput {
+  annualRevenue: number
+  annualExpenses?: number | undefined
+  efkaCategory?: EfkaCategoryId | undefined
+  additionalMonthlyInsurance?: number | undefined
+  headOfficeLevy?: HeadOfficeLevy | undefined
+  reducedPrepayment?: boolean | undefined
+  distributionPercent?: number | undefined
+}
 
 /** Full-year estimate for a sole owner-manager who takes dividends only. */
-export function calculateIke(input: z.input<typeof IkeInputSchema>) {
-  const {
-    annualRevenue,
-    annualExpenses,
-    efkaCategory,
-    additionalMonthlyInsurance,
-    headOfficeLevy,
-    reducedPrepayment,
-    distributionPercent,
-  } = IkeInputSchema.parse(input)
-
+export function calculateIke({
+  annualRevenue,
+  annualExpenses = 0,
+  efkaCategory = '1st',
+  additionalMonthlyInsurance = 0,
+  headOfficeLevy = 0,
+  reducedPrepayment = false,
+  distributionPercent = 100,
+}: IkeInput) {
   const annualGemiFee = IKE_ANNUAL_GEMI_FEE
   const annualEFKA = roundMoney(getAnnualEfka(efkaCategory) + additionalMonthlyInsurance * 12)
 

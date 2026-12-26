@@ -1,4 +1,5 @@
-import { type CSSProperties, useId } from 'react'
+import { SegmentedControl as Segments, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
+import type { CSSProperties } from 'react'
 
 interface SegmentedControlProps<Value extends string> {
   label: string
@@ -7,26 +8,34 @@ interface SegmentedControlProps<Value extends string> {
   onChange: (value: Value) => void
 }
 
-/** Native radio buttons under a glass lens that slides to the chosen one. */
+/** Radio buttons over a glass lens that slides to the chosen one. The lens is plain CSS, so it is there before scripts run. */
 export function SegmentedControl<Value extends string>({
   label,
   options,
   value,
   onChange,
 }: SegmentedControlProps<Value>) {
-  const name = useId()
   const position = {
     '--count': options.length,
     '--selected': options.findIndex((option) => option.value === value),
   } as CSSProperties
   return (
-    <div role="radiogroup" aria-label={label} className="segments lens-track" style={position}>
+    <Segments
+      aria-label={label}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) {
+          onChange(next)
+        }
+      }}
+      className="segments lens-track"
+      style={position}
+    >
       {options.map((option) => (
-        <label key={option.value} className="segment pressable">
-          <input type="radio" name={name} checked={option.value === value} onChange={() => onChange(option.value)} />
+        <SegmentedControlItem key={option.value} value={option.value} className="segment pressable">
           {option.label}
-        </label>
+        </SegmentedControlItem>
       ))}
-    </div>
+    </Segments>
   )
 }

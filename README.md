@@ -28,7 +28,7 @@ Headless WebKit does not draw the glass blur, so check that in Safari or Chrome.
 - `src/site`: what all pages share: header, footer, theme, the 404 page, the page list with its titles and the site address
 - `src/features`: one folder for each work type, the calculator, the comparison and the privacy page
 - `src/tax`: the tax rules, explained in [`docs/tax-formulas.md`](docs/tax-formulas.md). It knows nothing about React or the pages
-- `src/shared`: fields, UI, number parsing and formatting that several features use
+- `src/shared`: the form setup ([TanStack Form](https://tanstack.com/form/latest)), fields and controls ([UI SDK](https://ui-sdk.dev/docs)), number parsing and formatting that several features use
 - `src/i18n`: Greek and English texts. The address sets the language: Greek at `/`, English at `/en`
 - `e2e`: browser tests of the built site, with their Playwright config
 - `scripts`: TypeScript that Node runs directly, for the build and the preview

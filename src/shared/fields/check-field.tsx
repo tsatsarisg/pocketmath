@@ -1,21 +1,23 @@
+import { FieldLabel } from '@ui-sdk/react/field'
+import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
 import type { ReactNode } from 'react'
 
-interface CheckFieldProps {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  children: ReactNode
-}
+import { useFieldContext } from './field-context'
 
-export function CheckField({ checked, onChange, children }: CheckFieldProps) {
+/** The label is around the switch, so all of the row can be tapped. */
+export function CheckField({ children }: { children: ReactNode }) {
+  const field = useFieldContext<boolean>()
   return (
-    <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-1.5 text-sm leading-snug">
+    <FieldLabel className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-1.5 text-sm leading-snug">
       <span>{children}</span>
-      <input
-        type="checkbox"
+      <Switch
+        checked={field.state.value}
+        onCheckedChange={(checked) => field.handleChange(checked)}
+        onBlur={field.handleBlur}
         className="switch"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-    </label>
+      >
+        <SwitchThumb className="switch-thumb" />
+      </Switch>
+    </FieldLabel>
   )
 }

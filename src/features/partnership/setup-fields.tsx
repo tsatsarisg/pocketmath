@@ -1,64 +1,56 @@
 import { useTranslation } from 'react-i18next'
 
-import { HeadOfficeLevyField } from '@/shared/fields/company-fields'
-import { NumberField } from '@/shared/fields/number-field'
 import { SelectField } from '@/shared/fields/select-field'
+import { withFieldGroup } from '@/shared/form'
 import { formatRate } from '@/shared/format'
-import type { SetFields } from '@/shared/use-fields'
+import { numeric } from '@/shared/parse'
 import { DIVIDEND_TAX_RATE } from '@/tax/constants'
 import { PARTNERSHIP_BOOKKEEPING } from '@/tax/partnership'
 
-import type { PartnershipSetup } from './partnership'
+import { PARTNERSHIP_SETUP } from './partnership'
 
 interface PartnershipSetupFieldsProps {
-  fields: PartnershipSetup
-  set: SetFields<PartnershipSetup>
   /** The comparison has several businesses on one page, so its labels name this one. */
   labels?: { expenses: string; levy: string }
 }
+const PROPS: PartnershipSetupFieldsProps = {}
 
-export function PartnershipSetupFields({ fields, set, labels }: PartnershipSetupFieldsProps) {
-  const { t } = useTranslation()
-  return (
-    <>
-      <NumberField
-        field="expenses"
-        label={labels?.expenses ?? t('ike.expenses')}
-        value={fields.expenses}
-        onChange={(expenses) => set({ expenses })}
-      />
-      <SelectField
-        label={t('partnership.bookkeeping')}
-        value={fields.bookkeeping}
-        onChange={(bookkeeping) => set({ bookkeeping })}
-        options={PARTNERSHIP_BOOKKEEPING.map((value) => ({
-          value,
-          label: t(`partnership.${value}`, { rate: formatRate(DIVIDEND_TAX_RATE) }),
-        }))}
-      />
-      <HeadOfficeLevyField
-        label={labels?.levy ?? t('ike.levyLabel')}
-        value={fields.levy}
-        onChange={(levy) => set({ levy })}
-      />
-      <NumberField
-        field="profitShare"
-        label={t('partnership.share')}
-        value={fields.share}
-        onChange={(share) => set({ share })}
-      />
-      <NumberField
-        field="amount"
-        label={t('partnership.partnerEfka')}
-        value={fields.partnerEfka}
-        onChange={(partnerEfka) => set({ partnerEfka })}
-      />
-      <NumberField
-        field="amount"
-        label={t('partnership.otherPartnerEfka')}
-        value={fields.otherPartnerEfka}
-        onChange={(otherPartnerEfka) => set({ otherPartnerEfka })}
-      />
-    </>
-  )
-}
+export const PartnershipSetupFields = withFieldGroup({
+  defaultValues: PARTNERSHIP_SETUP,
+  props: PROPS,
+  render: function PartnershipSetupFields({ group, labels }) {
+    const { t } = useTranslation()
+    return (
+      <>
+        <group.AppField name="expenses" validators={numeric('expenses')}>
+          {(field) => <field.NumberField kind="expenses" label={labels?.expenses ?? t('ike.expenses')} />}
+        </group.AppField>
+        <group.AppField name="bookkeeping">
+          {(field) => (
+            <SelectField
+              label={t('partnership.bookkeeping')}
+              value={field.state.value}
+              onChange={field.handleChange}
+              options={PARTNERSHIP_BOOKKEEPING.map((value) => ({
+                value,
+                label: t(`partnership.${value}`, { rate: formatRate(DIVIDEND_TAX_RATE) }),
+              }))}
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="levy">
+          {(field) => <field.HeadOfficeLevyField label={labels?.levy ?? t('ike.levyLabel')} />}
+        </group.AppField>
+        <group.AppField name="share" validators={numeric('profitShare')}>
+          {(field) => <field.NumberField kind="profitShare" label={t('partnership.share')} />}
+        </group.AppField>
+        <group.AppField name="partnerEfka" validators={numeric('amount')}>
+          {(field) => <field.NumberField kind="amount" label={t('partnership.partnerEfka')} />}
+        </group.AppField>
+        <group.AppField name="otherPartnerEfka" validators={numeric('amount')}>
+          {(field) => <field.NumberField kind="amount" label={t('partnership.otherPartnerEfka')} />}
+        </group.AppField>
+      </>
+    )
+  },
+})

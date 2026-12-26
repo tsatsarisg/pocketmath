@@ -84,6 +84,8 @@ export function SiteShell({
     <html lang={language} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
+        {/* Without a nonce, this tells UI SDK to add its few styles without <style> tags, which the policy blocks. */}
+        <meta property="csp-nonce" />
         {firstScript !== undefined && <script dangerouslySetInnerHTML={{ __html: firstScript }} />}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(language) }} />
