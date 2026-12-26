@@ -3,26 +3,48 @@ import { useTranslation } from 'react-i18next'
 
 import type { ModeView } from '@/features/calculator/mode'
 import { useAppForm } from '@/shared/form'
-import { isBlank } from '@/shared/parse'
+import { formatSummary } from '@/shared/format'
+import { createKept, useKeep, useKept } from '@/shared/kept'
+import { numeric } from '@/shared/parse'
 
 import { ikeRows } from './breakdown'
 import { estimateIke, IKE_FIELDS } from './ike'
-import { IkeInputs } from './inputs'
+import { IkeDetails } from './inputs'
+
+const IKE = createKept(IKE_FIELDS)
 
 export function useIke(): () => ModeView {
   const { t } = useTranslation()
-  const form = useAppForm({ defaultValues: IKE_FIELDS })
+  const form = useAppForm({ defaultValues: useKept(IKE) })
   const fields = useSelector(form.store, ({ values }) => values)
+  useKeep(IKE, fields)
   return () => {
     const estimate = estimateIke(fields)
     return {
-      inputs: <IkeInputs form={form} />,
-      hasInput: !isBlank(fields.monthly),
+      amountField: (
+        <form.AppField name="monthly" validators={numeric('monthly')}>
+          {(field) => <field.NumberField kind="monthly" label={t('inputs.revenue')} />}
+        </form.AppField>
+      ),
+      amount: fields.monthly,
+      details: <IkeDetails form={form} />,
+      summary: [
+        `${t('breakdown.expenses')} ${formatSummary(fields.expenses)}`,
+        `${t('breakdown.efka')} ${t(`efka.${fields.efka}`)}`,
+        `${t('ike.distributionShort')} ${fields.distribution}%`,
+      ],
+      note: t('notes.ike'),
       result: estimate && {
         gross: estimate.annualRevenue,
+        expenses: estimate.annualExpenses,
         taxes: estimate.totalTaxesAnnual,
         net: estimate.annualNet,
-        labels: { gross: t('results.revenue'), taxes: t('ike.taxes'), net: t('ike.net') },
+        labels: {
+          gross: t('results.revenue'),
+          expenses: t('breakdown.expenses'),
+          taxes: t('ike.taxes'),
+          rest: t('ike.rest'),
+        },
         payments: 12,
         rows: (period) => ikeRows(t, estimate, period),
       },

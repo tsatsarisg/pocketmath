@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { estimateMplokaki, MPLOKAKI_FIELDS } from './mplokaki'
 
-const fields = { ...MPLOKAKI_FIELDS, monthly: '2000', qualified: true }
+const fields = { ...MPLOKAKI_FIELDS, monthly: '2000' }
 
 describe('mplokaki estimate', () => {
-  it('needs confirmation that Article 12 applies', () => {
-    expect(estimateMplokaki({ ...fields, qualified: false })).toBeNull()
+  it('needs only the invoiced amount for a first estimate', () => {
+    expect(estimateMplokaki(MPLOKAKI_FIELDS)).toBeNull()
     expect(estimateMplokaki(fields)).not.toBeNull()
   })
 

@@ -1,7 +1,7 @@
-import type { Mode } from '@/features/calculator/mode'
+import { type Mode, MODES } from '@/features/calculator/mode'
 import { PARTNERSHIP_SETUP, type PartnershipSetup, readPartnershipSetup } from '@/features/partnership/partnership'
 import { applicableMinimumIncome, isFirstYear } from '@/features/self-employed/self-employed'
-import { isBlank, parseFields } from '@/shared/parse'
+import { parseFields } from '@/shared/parse'
 import { compareAll, type CompareEntry } from '@/tax/compare'
 import type { EfkaCategoryId, HeadOfficeLevy } from '@/tax/constants'
 
@@ -19,27 +19,21 @@ export interface CompareFields {
   years: string
   minimumIncome: string
   reducedPrepayment: boolean
-  withEmployee: boolean
-  withMplokaki: boolean
-  withPartnership: boolean
   partnership: PartnershipSetup
 }
 
 export const COMPARE_FIELDS: CompareFields = {
   offer: { amount: '', period: 'monthly' },
   commonExpenses: '',
-  selfEmployedExpenses: '0',
-  ikeExpenses: '0',
+  selfEmployedExpenses: '',
+  ikeExpenses: '',
   ikeLevy: 0,
   efka: '1st',
   age: '35',
-  children: '0',
+  children: '',
   years: '1',
   minimumIncome: '',
   reducedPrepayment: true,
-  withEmployee: false,
-  withMplokaki: false,
-  withPartnership: false,
   partnership: PARTNERSHIP_SETUP,
 }
 
@@ -47,11 +41,11 @@ export interface RankedOption extends CompareEntry {
   mode: Mode
 }
 
-/** The included work types from the highest net income to the lowest, or null when a field is not valid. */
+/** Every work type from the highest net income to the lowest, or null when a field is not valid. */
 export function rankOptions(fields: CompareFields): RankedOption[] | null {
   const annualRevenue = getAnnualOffer(fields.offer)
   const numbers = parseFields({
-    common: [isBlank(fields.commonExpenses) ? '0' : fields.commonExpenses, 'expenses'],
+    common: [fields.commonExpenses, 'expenses'],
     selfEmployed: [fields.selfEmployedExpenses, 'expenses'],
     ike: [fields.ikeExpenses, 'expenses'],
     age: [fields.age, 'age'],
@@ -59,8 +53,8 @@ export function rankOptions(fields: CompareFields): RankedOption[] | null {
     yearsInBusiness: [fields.years, 'years'],
     minimumIncome: [applicableMinimumIncome(fields.minimumIncome, fields.years), 'amount'],
   })
-  const partnership = fields.withPartnership ? readPartnershipSetup(fields.partnership) : undefined
-  if (annualRevenue === null || !numbers || partnership === null) {
+  const partnership = readPartnershipSetup(fields.partnership)
+  if (annualRevenue === null || !numbers || !partnership) {
     return null
   }
 
@@ -76,20 +70,8 @@ export function rankOptions(fields: CompareFields): RankedOption[] | null {
     annualSelfEmployedExpenses: (selfEmployed + common) * 12,
     annualIkeExpenses: (ike + common) * 12,
     ikeHeadOfficeLevy: fields.ikeLevy,
-    ...(partnership && {
-      partnership: { ...partnership, annualExpenses: partnership.annualExpenses + common * 12 },
-    }),
+    partnership: { ...partnership, annualExpenses: partnership.annualExpenses + common * 12 },
   })
 
-  const included: Mode[] = ['self-employed', 'ike']
-  if (fields.withEmployee) {
-    included.push('employee')
-  }
-  if (fields.withMplokaki) {
-    included.push('mplokaki')
-  }
-  if (fields.withPartnership) {
-    included.push('partnership')
-  }
-  return included.map((mode) => ({ mode, ...entries[mode] })).toSorted((a, b) => b.annualNet - a.annualNet)
+  return MODES.map((mode) => ({ mode, ...entries[mode] })).toSorted((a, b) => b.annualNet - a.annualNet)
 }

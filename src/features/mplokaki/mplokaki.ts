@@ -6,8 +6,6 @@ export interface MplokakiFields {
   monthly: string
   children: string
   age: string
-  /** The person confirms that Article 12 applies. There is no estimate without it. */
-  qualified: boolean
   insuranceMethod: 'category' | 'article39'
   efka: EfkaCategoryId
   additionalInsurance: string
@@ -18,27 +16,27 @@ export interface MplokakiFields {
 
 export const MPLOKAKI_FIELDS: MplokakiFields = {
   monthly: '',
-  children: '0',
+  children: '',
   age: '35',
-  qualified: false,
   insuranceMethod: 'category',
   efka: '1st',
-  additionalInsurance: '0',
+  additionalInsurance: '',
   workerInsurance: '',
   actualWithholding: false,
   withheld: '',
 }
 
+/** Assumes that Article 12 applies. The page says so next to the result. */
 export function estimateMplokaki(fields: MplokakiFields) {
   const byCategory = fields.insuranceMethod === 'category'
   const numbers = parseFields({
     monthlyInvoiced: [fields.monthly, 'monthly'],
     children: [fields.children, 'children'],
     age: [fields.age, 'age'],
-    contribution: [byCategory ? fields.additionalInsurance : fields.workerInsurance, 'amount'],
+    contribution: byCategory ? [fields.additionalInsurance, 'contributions'] : [fields.workerInsurance, 'amount'],
     withheld: [fields.actualWithholding ? fields.withheld : '0', 'amount'],
   })
-  if (!numbers || !fields.qualified) {
+  if (!numbers) {
     return null
   }
   const { monthlyInvoiced, children, age, contribution, withheld } = numbers

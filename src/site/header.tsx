@@ -7,9 +7,6 @@ import { useTranslation } from 'react-i18next'
 
 import { localizedPath } from '@/i18n/address'
 import { useLanguage } from '@/i18n/language'
-import { SegmentedControl } from '@/shared/ui/segmented-control'
-
-import { ThemeToggle } from './theme-toggle'
 
 const TABS = [
   { path: '/', name: 'calculator', Icon: Calculator },
@@ -18,7 +15,7 @@ const TABS = [
 
 export function Header() {
   const { t } = useTranslation()
-  const { language, setLanguage, pathname } = useLanguage()
+  const { language, pathname } = useLanguage()
   const selected = TABS.findIndex(({ path }) => path === pathname)
 
   return (
@@ -28,10 +25,7 @@ export function Header() {
       </a>
       <header className="site-header">
         <div className="site-bar">
-          <Link
-            href={localizedPath('/', language)}
-            className="pressable flex min-h-11 items-center font-semibold tracking-tight"
-          >
+          <Link href={localizedPath('/', language)} className="site-name pressable">
             PocketMath
           </Link>
           {/* One list: inside the bar on wide screens, a floating tab bar on phones. */}
@@ -52,18 +46,6 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1">
-            <SegmentedControl
-              label={t('a11y.language')}
-              value={language}
-              onChange={setLanguage}
-              options={[
-                { value: 'el', label: 'ΕΛ' },
-                { value: 'en', label: 'EN' },
-              ]}
-            />
-            <ThemeToggle />
-          </div>
         </div>
       </header>
     </>

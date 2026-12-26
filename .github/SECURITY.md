@@ -10,7 +10,7 @@ Only the version at https://tsatsarisg.github.io/pocketmath/ is supported.
 
 ## What protects the site
 
-- **No data to steal.** There is no backend, account or analytics. Amounts stay in the page's memory, and only the language and theme are stored, on the device.
+- **No data to steal.** There is no backend, account or analytics. Amounts stay in the page's memory, and only the language is stored, on the device.
 - **Injection:** React escapes all texts. The content security policy allows only the site's own files and the inline scripts whose hashes `pnpm build` adds. Tests fail when a page breaks the policy.
 - **Dependencies:** exact versions, a lockfile, a seven-day wait for new releases, no install scripts, registry signature checks and a weekly audit.
 - **Workflows:** actions are pinned to a commit, tokens are read-only, and only the deployment job can publish the site.

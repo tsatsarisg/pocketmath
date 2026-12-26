@@ -2,35 +2,39 @@ import { useTranslation } from 'react-i18next'
 
 import { formatMoney } from '@/shared/format'
 import { type Period, perPeriod } from '@/shared/period'
+import { Answer } from '@/shared/ui/answer'
 import { Breakdown } from '@/shared/ui/breakdown'
 import { Disclosure } from '@/shared/ui/disclosure'
-import { StatCard } from '@/shared/ui/stat-card'
+import { Hint } from '@/shared/ui/hint'
+import { PeriodToggle } from '@/shared/ui/period-toggle'
 
-import type { ModeResult } from './mode'
+import { type ModeResult, totalRows } from './mode'
 
-export function Results({ result, period }: { result: ModeResult; period: Period }) {
+interface ResultsProps {
+  result: ModeResult
+  note: string | undefined
+  period: Period
+  onPeriodChange: (period: Period) => void
+}
+
+export function Results({ result, note, period, onPeriodChange }: ResultsProps) {
   const { t } = useTranslation()
-  const { gross, taxes, net, labels, payments, rows } = result
-  const show = (amount: number) => formatMoney(perPeriod(amount, period, payments))
-  const note = t(period === 'monthly' ? 'results.perMonth' : 'results.perYear')
+  const { net, payments, rows } = result
   const isPaycheck = payments === 14 && period === 'monthly'
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard
-          main
-          label={labels.net}
-          amount={show(net)}
-          note={isPaycheck ? `${note} · ${t('results.paycheck')}` : note}
-        />
-        <StatCard label={labels.gross} amount={show(gross)} note={note} />
-        <StatCard label={labels.taxes} amount={show(taxes)} note={note} />
-      </div>
+      <Answer
+        label={t('results.net')}
+        amount={formatMoney(perPeriod(net, period, payments))}
+        note={isPaycheck ? t('results.paycheck') : undefined}
+        action={<PeriodToggle value={period} onChange={onPeriodChange} />}
+      />
+      <Breakdown rows={totalRows(result)} period={period} payments={payments} />
+      {note !== undefined && <Hint>{note}</Hint>}
       <Disclosure label={t('results.breakdown')}>
         <Breakdown rows={rows(period)} period={period} payments={payments} />
       </Disclosure>
-      <p className="text-xs leading-relaxed text-pretty text-muted">{t('disclaimer')}</p>
     </>
   )
 }

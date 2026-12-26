@@ -1,3 +1,4 @@
+import { formatTyped } from '@/shared/format'
 import { parseField, parseFields } from '@/shared/parse'
 import type { HeadOfficeLevy } from '@/tax/constants'
 import {
@@ -24,12 +25,12 @@ export interface PartnershipFields extends PartnershipSetup {
 }
 
 export const PARTNERSHIP_SETUP: PartnershipSetup = {
-  expenses: '0',
+  expenses: '',
   bookkeeping: 'singleEntry',
   levy: 0,
   share: String(DEFAULT_PARTNER_PROFIT_SHARE),
-  partnerEfka: String(DEFAULT_PARTNER_MONTHLY_EFKA),
-  otherPartnerEfka: String(DEFAULT_PARTNER_MONTHLY_EFKA),
+  partnerEfka: formatTyped(DEFAULT_PARTNER_MONTHLY_EFKA),
+  otherPartnerEfka: formatTyped(DEFAULT_PARTNER_MONTHLY_EFKA),
 }
 
 export const PARTNERSHIP_FIELDS: PartnershipFields = {

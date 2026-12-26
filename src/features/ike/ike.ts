@@ -14,11 +14,11 @@ export interface IkeFields {
 
 export const IKE_FIELDS: IkeFields = {
   monthly: '',
-  expenses: '0',
+  expenses: '',
   levy: 0,
   distribution: '100',
   efka: '1st',
-  additionalInsurance: '0',
+  additionalInsurance: '',
   reducedPrepayment: true,
 }
 
@@ -26,7 +26,7 @@ export function estimateIke(fields: IkeFields) {
   const numbers = parseFields({
     monthlyRevenue: [fields.monthly, 'monthly'],
     monthlyExpenses: [fields.expenses, 'expenses'],
-    additionalMonthlyInsurance: [fields.additionalInsurance, 'amount'],
+    additionalMonthlyInsurance: [fields.additionalInsurance, 'contributions'],
     distributionPercent: [fields.distribution, 'percentage'],
   })
   if (!numbers) {

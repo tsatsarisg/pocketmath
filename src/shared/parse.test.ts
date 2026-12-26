@@ -40,6 +40,9 @@ describe('calculator field validation', () => {
     ['120', 'age', 120],
     ['10', 'children', 10],
     ['1', 'years', 1],
+    ['', 'expenses', 0],
+    ['', 'contributions', 0],
+    [' ', 'children', 0],
     ['10000000', 'expenses', 10000000],
   ])('accepts %s for %s', (value, field, expected) => {
     expect(parseField(value, field)).toBe(expected)
@@ -64,16 +67,17 @@ describe('calculator field validation', () => {
 })
 
 describe('form checks', () => {
-  it('lets the main amount and optional amounts stay empty, and no others', () => {
+  it('lets the main amount and optional fields stay empty, and no others', () => {
     expect(numeric('monthly').onMount({ value: '' })).toBeUndefined()
     expect(numeric('annual-offer').onMount({ value: ' ' })).toBeUndefined()
-    expect(numeric('expenses', { optional: true }).onMount({ value: '' })).toBeUndefined()
-    expect(numeric('expenses').onMount({ value: '' })).toBe('required')
+    expect(numeric('expenses').onMount({ value: '' })).toBeUndefined()
+    expect(numeric('amount').onMount({ value: '' })).toBe('required')
+    expect(numeric('age').onMount({ value: '' })).toBe('required')
   })
 
   it('names the mistake in a value that was typed', () => {
     expect(numeric('monthly').onChange({ value: 'abc' })).toBe('amount')
-    expect(numeric('expenses', { optional: true }).onChange({ value: '-1' })).toBe('amount')
+    expect(numeric('expenses').onChange({ value: '-1' })).toBe('amount')
     expect(numeric('age').onChange({ value: '35' })).toBeUndefined()
   })
 })

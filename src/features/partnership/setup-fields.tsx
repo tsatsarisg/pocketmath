@@ -22,12 +22,40 @@ export const PartnershipSetupFields = withFieldGroup({
     const { t } = useTranslation()
     return (
       <>
+        <group.AppField name="share" validators={numeric('profitShare')}>
+          {(field) => <field.NumberField kind="profitShare" label={t('partnership.share')} />}
+        </group.AppField>
         <group.AppField name="expenses" validators={numeric('expenses')}>
-          {(field) => <field.NumberField kind="expenses" label={labels?.expenses ?? t('ike.expenses')} />}
+          {(field) => (
+            <field.NumberField
+              kind="expenses"
+              label={labels?.expenses ?? t('inputs.expenses')}
+              hint={t('inputs.expensesHelp')}
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="partnerEfka" validators={numeric('amount')}>
+          {(field) => (
+            <field.NumberField
+              kind="amount"
+              label={t('partnership.partnerEfka')}
+              hint={t('partnership.partnerEfkaHelp')}
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="otherPartnerEfka" validators={numeric('amount')}>
+          {(field) => (
+            <field.NumberField
+              kind="amount"
+              label={t('partnership.otherPartnerEfka')}
+              hint={t('partnership.efkaHelp')}
+            />
+          )}
         </group.AppField>
         <group.AppField name="bookkeeping">
           {(field) => (
             <SelectField
+              wide
               label={t('partnership.bookkeeping')}
               value={field.state.value}
               onChange={field.handleChange}
@@ -40,15 +68,6 @@ export const PartnershipSetupFields = withFieldGroup({
         </group.AppField>
         <group.AppField name="levy">
           {(field) => <field.HeadOfficeLevyField label={labels?.levy ?? t('ike.levyLabel')} />}
-        </group.AppField>
-        <group.AppField name="share" validators={numeric('profitShare')}>
-          {(field) => <field.NumberField kind="profitShare" label={t('partnership.share')} />}
-        </group.AppField>
-        <group.AppField name="partnerEfka" validators={numeric('amount')}>
-          {(field) => <field.NumberField kind="amount" label={t('partnership.partnerEfka')} />}
-        </group.AppField>
-        <group.AppField name="otherPartnerEfka" validators={numeric('amount')}>
-          {(field) => <field.NumberField kind="amount" label={t('partnership.otherPartnerEfka')} />}
         </group.AppField>
       </>
     )

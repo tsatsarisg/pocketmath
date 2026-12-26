@@ -33,6 +33,18 @@ for (const path of PAGES) {
   })
 }
 
+test('text at twice the size still fits the screen', async ({ page }) => {
+  for (const path of ['./', './compare', './en', './en/compare']) {
+    await page.goto(path)
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    await fillAndOpen(page)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    expect(overflow, path).toBeLessThanOrEqual(0)
+  }
+})
+
 test('the last control can be scrolled clear of the floating bars', async ({ page }) => {
   await page.goto('./')
   const last = page.getByRole('contentinfo').getByRole('link').last()
@@ -54,10 +66,20 @@ test('an open dropdown is accessible and fits the screen', async ({ page }) => {
   const options = page.getByRole('option')
   await expect(options).toHaveCount(3)
   await expect(options.last()).toBeInViewport({ ratio: 1 })
+  // On phones the sheet fades in, and half-faded text fails the contrast check.
+  await expect.poll(() => options.last().evaluate(opacityOnScreen)).toBe(1)
   expect(await findViolations(page)).toEqual([])
   await page.keyboard.press('Escape')
   await expect(options).toHaveCount(0)
 })
+
+function opacityOnScreen(element: Element) {
+  let opacity = 1
+  for (let part: Element | null = element; part; part = part.parentElement) {
+    opacity *= Number(getComputedStyle(part).opacity)
+  }
+  return opacity
+}
 
 async function findViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze()

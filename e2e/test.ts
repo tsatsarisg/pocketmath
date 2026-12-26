@@ -31,4 +31,9 @@ export async function choose(page: Page, label: string, option: string) {
   await expect(page.getByRole('listbox')).toHaveCount(0)
 }
 
+/** Opens the details, which start closed because their usual answers fit most people. */
+export async function adjust(page: Page) {
+  await page.getByRole('button', { name: 'Adjust the estimate' }).click()
+}
+
 export { expect }

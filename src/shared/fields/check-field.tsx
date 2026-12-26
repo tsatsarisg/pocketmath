@@ -8,7 +8,7 @@ import { useFieldContext } from './field-context'
 export function CheckField({ children }: { children: ReactNode }) {
   const field = useFieldContext<boolean>()
   return (
-    <FieldLabel className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-1.5 text-sm leading-snug">
+    <FieldLabel className="check">
       <span>{children}</span>
       <Switch
         checked={field.state.value}

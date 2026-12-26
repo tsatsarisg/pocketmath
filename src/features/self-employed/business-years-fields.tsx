@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '@/shared/form'
 import { numeric } from '@/shared/parse'
-import { Hint } from '@/shared/ui/hint'
 
 import { eligibleEfka, needsMinimumIncome, SELF_EMPLOYED_FIELDS } from './self-employed'
 
@@ -40,16 +39,17 @@ export const MinimumIncomeField = withFieldGroup({
       return null
     }
     return (
-      <div className="space-y-2 sm:col-span-full">
+      <div className="sm:col-span-full">
         <group.AppField name="minimumIncome" validators={numeric('amount')}>
-          {(field) => <field.NumberField kind="amount" label={t('inputs.minimumIncome')} />}
+          {(field) => (
+            <field.NumberField kind="amount" label={t('inputs.minimumIncome')} hint={t('inputs.minimumHelp')} />
+          )}
         </group.AppField>
-        <Hint>{t('inputs.minimumHelp')}</Hint>
         <a
           href="https://minfin.gov.gr/forologiki-politiki/forologikos-odigos/forologia-eisodimatos/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-link text-sm"
+          className="text-link field-label"
         >
           {t('inputs.minimumSource')}
         </a>

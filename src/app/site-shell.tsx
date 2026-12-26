@@ -8,7 +8,6 @@ import { Footer } from '@/site/footer'
 import { Header } from '@/site/header'
 import { LiveControls } from '@/site/live-controls'
 import { pageText } from '@/site/pages'
-import { THEME_SCRIPT } from '@/site/theme'
 import { BASE_PATH, SITE_URL } from '@/site/url'
 
 export const metadata: Metadata = {
@@ -80,14 +79,12 @@ export function SiteShell({
   children: ReactNode
 }) {
   return (
-    // The theme script adds an attribute before React starts.
-    <html lang={language} suppressHydrationWarning>
+    <html lang={language}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
         {/* Without a nonce, this tells UI SDK to add its few styles without <style> tags, which the policy blocks. */}
         <meta property="csp-nonce" />
         {firstScript !== undefined && <script dangerouslySetInnerHTML={{ __html: firstScript }} />}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(language) }} />
       </head>
       <body>
