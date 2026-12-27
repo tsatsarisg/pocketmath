@@ -8,7 +8,7 @@ import { createKept, useKeep, useKept } from '@/shared/kept'
 import { numeric } from '@/shared/parse'
 import { MPLOKAKI_WITHHOLDING_RATE } from '@/tax/constants'
 
-import { mplokakiRows } from './breakdown'
+import { mplokakiSteps } from './breakdown'
 import { MplokakiDetails } from './inputs'
 import { estimateMplokaki, MPLOKAKI_FIELDS } from './mplokaki'
 
@@ -43,7 +43,7 @@ export function useMplokaki(): () => ModeView {
         net: estimate.annualNet,
         labels: { gross: t('results.invoiced'), taxes: t('results.taxAndEfka') },
         payments: 12,
-        rows: () => mplokakiRows(t, estimate),
+        steps: () => mplokakiSteps(t, estimate),
       },
     }
   }

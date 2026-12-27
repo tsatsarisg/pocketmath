@@ -4,7 +4,7 @@ import { calculateSelfEmployed } from './self-employed'
 
 const established = { annualRevenue: 30_000, yearsInBusiness: 4, minimumTaxableIncome: 0 }
 
-describe('sole proprietor in tax year 2026', () => {
+describe('sole proprietor in tax year 2027', () => {
   it('deducts EFKA, then shows the new tax advance separately', () => {
     const result = calculateSelfEmployed(established)
     expect(result).toMatchObject({
@@ -17,15 +17,15 @@ describe('sole proprietor in tax year 2026', () => {
       totalTaxesAnnual: 7_815.64,
       annualNet: 22_184.36,
       monthlyNet: 1_848.7,
-      prepayment: 2_577.52,
-      totalTaxWithPrepayment: 7_263.92,
-      netAfterPrepayment: 19_606.84,
+      prepayment: 1_640.24,
+      totalTaxWithPrepayment: 6_326.64,
+      netAfterPrepayment: 20_544.12,
     })
     expect(result.effectiveTaxRate).toBeCloseTo(7_815.64 / 30_000, 10)
   })
 
   it('halves the advance for the first declaration', () => {
-    expect(calculateSelfEmployed({ ...established, firstIncomeDeclaration: true }).prepayment).toBe(1_288.76)
+    expect(calculateSelfEmployed({ ...established, firstIncomeDeclaration: true }).prepayment).toBe(820.12)
   })
 
   it('deducts expenses and the chosen EFKA category', () => {
@@ -47,7 +47,7 @@ describe('sole proprietor in tax year 2026', () => {
 
   it.each([
     [0, 5_500],
-    [4, 1_800],
+    [3, 2_000],
     [6, 1_400],
   ])('has the family rates but no tax credit: %d children', (children, expected) => {
     expect(calculateSelfEmployed({ ...established, annualRevenue: 33_129.24, children }).annualTax).toBe(expected)
@@ -72,6 +72,6 @@ describe('new business relief', () => {
 
   it('does not double-count youth or large-family exemptions', () => {
     expect(calculateSelfEmployed({ ...young, age: 25 }).firstYearBenefit).toBe(0)
-    expect(calculateSelfEmployed({ ...young, children: 4 }).annualTax).toBe(0)
+    expect(calculateSelfEmployed({ ...young, children: 3 }).annualTax).toBe(0)
   })
 })

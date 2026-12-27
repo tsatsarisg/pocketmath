@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { compareAll } from './compare'
 import { calculatePartnership } from './partnership'
 
-describe('E.E. in tax year 2026', () => {
+describe('E.E. in tax year 2027', () => {
   const annualRevenue = 72_000
   const annualExpenses = 12_000
 
@@ -18,8 +18,8 @@ describe('E.E. in tax year 2026', () => {
       partnerDividendTax: 0,
       annualNet: 41_437.43,
       otherPartnerNet: 418.56,
-      prepayment: 9_444.42,
-      companyBalanceAfterPrepayment: -9_444.42,
+      prepayment: 7_083.32,
+      companyBalanceAfterPrepayment: -7_083.32,
     })
     expect(result.annualNet + result.otherPartnerNet + result.totalTaxesAnnual).toBeCloseTo(
       annualRevenue - annualExpenses - result.annualGemiFee,
@@ -32,21 +32,21 @@ describe('E.E. in tax year 2026', () => {
       annualRevenue,
       annualExpenses,
       bookkeeping: 'doubleEntry',
-      headOfficeLevy: 1000,
+      headOfficeLevy: 500,
       partnerShare: 85,
       distributionPercent: 60,
       reducedPrepayment: true,
     })
     expect(result).toMatchObject({
       corporateTax: 11_805.53,
-      distribution: 24_513.59,
-      retainedProfit: 16_342.4,
-      partnerDividendTax: 1_041.83,
-      annualNet: 19_794.72,
-      otherPartnerNet: 3_493.19,
-      totalTaxesAnnual: 20_289.69,
-      prepayment: 4_722.21,
-      companyBalanceAfterPrepayment: 11_620.19,
+      distribution: 24_813.59,
+      retainedProfit: 16_542.4,
+      partnerDividendTax: 1_054.58,
+      annualNet: 20_036.97,
+      otherPartnerNet: 3_535.94,
+      totalTaxesAnnual: 19_804.69,
+      prepayment: 3_541.66,
+      companyBalanceAfterPrepayment: 13_000.74,
     })
   })
 
@@ -57,16 +57,16 @@ describe('E.E. in tax year 2026', () => {
         monthlyPartnerEfka: 0,
         monthlyOtherPartnerEfka: 0,
         partnerShare: 50,
-        headOfficeLevy: 800,
+        headOfficeLevy: 400,
       }),
     ).toMatchObject({
       taxableProfit: 0,
       corporateTax: 0,
       distribution: 0,
-      partnerShortfall: 440,
-      annualNet: -440,
+      partnerShortfall: 240,
+      annualNet: -240,
       prepayment: 0,
-      companyBalanceAfterPrepayment: -880,
+      companyBalanceAfterPrepayment: -480,
     })
   })
 

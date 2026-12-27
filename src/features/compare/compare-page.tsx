@@ -80,8 +80,8 @@ export function ComparePage() {
                 ? `${t(`modes.${best.mode}`)}: ${formatMoney(perPeriod(best.annualNet, period, 12))}`
                 : hasInput && t('results.invalid')}
             </p>
-            {ranked ? (
-              <Ranking options={ranked} period={period} />
+            {ranked && annualOffer !== null ? (
+              <Ranking options={ranked} annualOffer={annualOffer} period={period} />
             ) : (
               <NoAnswer
                 label={t('results.net')}
@@ -109,7 +109,6 @@ export function ComparePage() {
         <p>{t('compare.salaryHelp', { salaries: SALARY_MONTHS })}</p>
         <p>{t('disclaimer')}</p>
         <p>{t('compare.defaults')}</p>
-        <p>{t('ike.transition')}</p>
       </div>
     </>
   )

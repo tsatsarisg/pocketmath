@@ -48,7 +48,7 @@ export const CompareDetails = withForm({
     const years = useSelector(form.store, ({ values }) => values.years)
     return (
       <>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <form.AppField name="commonExpenses" validators={numeric('expenses')}>
             {(field) => (
               <field.NumberField kind="expenses" label={t('compare.commonExpenses')} hint={t('inputs.expensesHelp')} />
@@ -64,7 +64,7 @@ export const CompareDetails = withForm({
         </div>
         <form.AppField name="reducedPrepayment">{(field) => <field.ReducedPrepaymentField />}</form.AppField>
         <h3>{t('modes.self-employed')}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <YearsField form={form} fields={BUSINESS_YEARS} />
           <form.AppField name="selfEmployedExpenses" validators={numeric('expenses')}>
             {(field) => (
@@ -78,7 +78,7 @@ export const CompareDetails = withForm({
           <MinimumIncomeField form={form} fields={BUSINESS_YEARS} />
         </div>
         <h3>{t('modes.ike')}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <form.AppField name="ikeExpenses" validators={numeric('expenses')}>
             {(field) => (
               <field.NumberField
@@ -93,7 +93,7 @@ export const CompareDetails = withForm({
           </form.AppField>
         </div>
         <h3>{t('modes.partnership')}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <PartnershipSetupFields
             form={form}
             fields="partnership"

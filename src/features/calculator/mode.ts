@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 
 import { createKept } from '@/shared/kept'
 import type { PaymentsPerYear, Period } from '@/shared/period'
-import type { BreakdownRow } from '@/shared/ui/breakdown'
+import type { BreakdownStep } from '@/shared/ui/breakdown'
+import type { MoneyPart } from '@/shared/ui/money-split'
 import { roundMoney } from '@/tax/money'
 
 export const MODES = ['employee', 'self-employed', 'mplokaki', 'ike', 'partnership'] as const
@@ -31,7 +32,7 @@ export interface ModeView {
 /** Amounts are for the whole year. */
 export interface ModeResult extends Totals {
   payments: PaymentsPerYear
-  rows: (period: Period) => readonly (BreakdownRow | false)[]
+  steps: (period: Period) => readonly BreakdownStep[]
 }
 
 interface Totals {
@@ -43,13 +44,18 @@ interface Totals {
   labels: { gross: string; expenses?: string; taxes: string; rest?: string }
 }
 
-/** The way from the gross amount to the net one. The lines add up, so nothing is left unexplained. */
-export function totalRows({ gross, expenses = 0, taxes, net, labels }: Totals): (BreakdownRow | false)[] {
-  const rest = roundMoney(gross - expenses - taxes - net)
-  return [
-    { label: labels.gross, value: gross },
-    labels.expenses !== undefined && expenses > 0 && { label: labels.expenses, value: -expenses, negative: false },
-    { label: labels.taxes, value: -taxes, negative: false },
-    labels.rest !== undefined && rest !== 0 && { label: labels.rest, value: -rest, negative: false },
+/** What becomes of the gross amount. The parts add up to it, so nothing is left unexplained. */
+export function moneyParts({ gross, expenses = 0, taxes, net, labels }: Totals, netLabel: string): MoneyPart[] {
+  const parts: MoneyPart[] = [
+    { kind: 'net', label: netLabel, value: net },
+    { kind: 'taxes', label: labels.taxes, value: taxes },
   ]
+  const rest = roundMoney(gross - expenses - taxes - net)
+  if (labels.rest !== undefined && rest !== 0) {
+    parts.push({ kind: 'rest', label: labels.rest, value: rest })
+  }
+  if (labels.expenses !== undefined && expenses > 0) {
+    parts.push({ kind: 'expenses', label: labels.expenses, value: expenses })
+  }
+  return parts
 }

@@ -1,7 +1,7 @@
-// Every amount and rate set by law, for tax year 2026. A new tax year starts here.
+// Every amount and rate set by law, for tax year 2027. A new tax year starts here.
 // The sources are in docs/tax-formulas.md.
 
-// --- Income tax (Article 15, Law 5246/2025) ---
+// --- Income tax (Article 15, Laws 5246/2025 and 5355/2026) ---
 
 export interface TaxBracket {
   limit: number
@@ -23,12 +23,14 @@ export const YOUTH_EXEMPT_MAX_AGE = 25
 export const YOUTH_REDUCED_MAX_AGE = 30
 export const YOUTH_REDUCED_RATE = 0.09
 
-const FAMILY_RATES_BRACKET_2: Readonly<Record<number, number>> = { 0: 0.2, 1: 0.18, 2: 0.16, 3: 0.09 }
+/** From this many children the first two brackets are free of tax. */
+export const FAMILY_EXEMPT_MIN_CHILDREN = 3
+const FAMILY_RATES_BRACKET_2: Readonly<Record<number, number>> = { 0: 0.2, 1: 0.18, 2: 0.16 }
 const FAMILY_RATES_BRACKET_3: Readonly<Record<number, number>> = { 0: 0.26, 1: 0.24, 2: 0.22, 3: 0.2, 4: 0.18 }
 
-/** The rate from €10,000 to €20,000. It is zero from the fourth child. */
+/** The rate from €10,000 to €20,000. It is zero from the third child. */
 export function getBracket2Rate(children: number): number {
-  if (children >= 4) {
+  if (children >= FAMILY_EXEMPT_MIN_CHILDREN) {
     return 0
   }
   return FAMILY_RATES_BRACKET_2[children] ?? 0.2
@@ -57,10 +59,15 @@ export const TAX_CREDIT_PHASE_OUT_THRESHOLD = 12_000
 /** Taken off the credit for each €1,000 above the threshold. */
 export const TAX_CREDIT_PHASE_OUT_PER_1000 = 20
 
-// --- Employee contributions (KPK 101, e-EFKA Circular 38/2024) ---
+// --- Employee contributions (KPK 101, e-EFKA Circular 38/2024 and Law 5355/2026) ---
 
-export const EMPLOYEE_SS_RATE = 0.1337
+/** The unemployment contribution, and so the whole rate, falls by half a point on 1 April 2027. */
+export const EMPLOYEE_SS_RATE_UNTIL_APRIL = 0.1337
+export const EMPLOYEE_SS_RATE = 0.1287
+/** January, February and March. The Easter payment is due at the end of April. */
+export const SALARIES_UNTIL_APRIL = 3
 export const EMPLOYER_SS_RATE = 0.2179
+/** Of 2026. The one of 2027 depends on the inflation of 2026 and is not published yet. */
 export const EMPLOYEE_SS_CEILING_MONTHLY = 7_761.94
 /** 12 months and the Christmas, Easter and summer payments. */
 export const SALARY_MONTHS = 14
@@ -70,7 +77,10 @@ export const SALARY_MONTHS = 14
 export const EFKA_CATEGORY_IDS = ['special', '1st', '2nd', '3rd', '4th', '5th', '6th'] as const
 export type EfkaCategoryId = (typeof EFKA_CATEGORY_IDS)[number]
 
-/** Monthly amounts without unemployment. `getMonthlyEfka` gives the amount to pay. */
+/**
+ * Monthly amounts without unemployment. `getMonthlyEfka` gives the amount to pay.
+ * Of 2026. Those of 2027 depend on the inflation of 2026 and are not published yet.
+ */
 export const EFKA_CATEGORIES: Readonly<Record<EfkaCategoryId, { pension: number; health: number }>> = {
   special: { pension: 111.06, health: 39.4 },
   '1st': { pension: 185.09, health: 65.68 },
@@ -86,9 +96,13 @@ export const SPECIAL_EFKA_MAX_YEARS = 5
 
 // --- Sole proprietors and invoice work ---
 
-export const PREPAYMENT_RATE_STANDARD = 0.55
+/**
+ * The tax advances are those the Ministry of Finance announced on 15 December 2026. They are not law yet.
+ * The law still has 50% here, and 80% for companies.
+ */
+export const PREPAYMENT_RATE_STANDARD = 0.35
 /** Half the standard advance, for the first declaration of business income. */
-export const PREPAYMENT_RATE_FIRST_YEAR = 0.275
+export const PREPAYMENT_RATE_FIRST_YEAR = 0.175
 
 /** The minimum taxable income of Articles 28A–28C applies after these years. */
 export const MINIMUM_INCOME_EXEMPT_YEARS = 3
@@ -104,12 +118,12 @@ export const MPLOKAKI_WITHHOLDING_RATE = 0.2
 
 export const CORPORATE_TAX_RATE = 0.22
 export const DIVIDEND_TAX_RATE = 0.05
-export const CORPORATE_PREPAYMENT_RATE = 0.8
-/** For the first three years of an eligible new company. */
-export const CORPORATE_PREPAYMENT_RATE_REDUCED = 0.4
+export const CORPORATE_PREPAYMENT_RATE = 0.6
+/** Half, for the first three years of an eligible new company. */
+export const CORPORATE_PREPAYMENT_RATE_REDUCED = 0.3
 
-/** The business levy depends on where the head office is. */
-export const HEAD_OFFICE_LEVIES = [0, 800, 1000] as const
+/** The business levy depends on where the head office is. It is half of what it was, and ends with 2027. */
+export const HEAD_OFFICE_LEVIES = [0, 400, 500] as const
 export type HeadOfficeLevy = (typeof HEAD_OFFICE_LEVIES)[number]
 
 export const IKE_LEGAL_RESERVE_RATE = 0.05

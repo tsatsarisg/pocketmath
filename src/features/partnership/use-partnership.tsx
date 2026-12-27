@@ -7,7 +7,7 @@ import { formatSummary } from '@/shared/format'
 import { createKept, useKeep, useKept } from '@/shared/kept'
 import { numeric } from '@/shared/parse'
 
-import { partnershipRows } from './breakdown'
+import { partnershipSteps } from './breakdown'
 import { PartnershipDetails } from './inputs'
 import { estimatePartnership, PARTNERSHIP_FIELDS } from './partnership'
 
@@ -46,7 +46,7 @@ export function usePartnership(): () => ModeView {
           rest: t('partnership.rest'),
         },
         payments: 12,
-        rows: () => partnershipRows(t, estimate),
+        steps: () => partnershipSteps(t, estimate),
       },
     }
   }

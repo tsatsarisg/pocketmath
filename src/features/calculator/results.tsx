@@ -6,9 +6,10 @@ import { Answer } from '@/shared/ui/answer'
 import { Breakdown } from '@/shared/ui/breakdown'
 import { Disclosure } from '@/shared/ui/disclosure'
 import { Hint } from '@/shared/ui/hint'
+import { MoneySplit } from '@/shared/ui/money-split'
 import { PeriodToggle } from '@/shared/ui/period-toggle'
 
-import { type ModeResult, totalRows } from './mode'
+import { type ModeResult, moneyParts } from './mode'
 
 interface ResultsProps {
   result: ModeResult
@@ -19,7 +20,7 @@ interface ResultsProps {
 
 export function Results({ result, note, period, onPeriodChange }: ResultsProps) {
   const { t } = useTranslation()
-  const { net, payments, rows } = result
+  const { gross, net, labels, payments, steps } = result
   const isPaycheck = payments === 14 && period === 'monthly'
 
   return (
@@ -27,13 +28,24 @@ export function Results({ result, note, period, onPeriodChange }: ResultsProps) 
       <Answer
         label={t('results.net')}
         amount={formatMoney(perPeriod(net, period, payments))}
+        loss={net < 0}
         note={isPaycheck ? t('results.paycheck') : undefined}
         action={<PeriodToggle value={period} onChange={onPeriodChange} />}
       />
-      <Breakdown rows={totalRows(result)} period={period} payments={payments} />
+      <MoneySplit
+        total={{ label: labels.gross, value: gross }}
+        parts={moneyParts(result, t('results.net'))}
+        period={period}
+        payments={payments}
+      />
       {note !== undefined && <Hint>{note}</Hint>}
       <Disclosure label={t('results.breakdown')}>
-        <Breakdown rows={rows(period)} period={period} payments={payments} />
+        {steps(period).map(({ title, rows }) => (
+          <div key={title}>
+            <h3>{title}</h3>
+            <Breakdown rows={rows} period={period} payments={payments} />
+          </div>
+        ))}
       </Disclosure>
     </>
   )

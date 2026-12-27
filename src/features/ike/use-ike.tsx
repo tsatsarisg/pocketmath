@@ -7,7 +7,7 @@ import { formatSummary } from '@/shared/format'
 import { createKept, useKeep, useKept } from '@/shared/kept'
 import { numeric } from '@/shared/parse'
 
-import { ikeRows } from './breakdown'
+import { ikeSteps } from './breakdown'
 import { estimateIke, IKE_FIELDS } from './ike'
 import { IkeDetails } from './inputs'
 
@@ -46,7 +46,7 @@ export function useIke(): () => ModeView {
           rest: t('ike.rest'),
         },
         payments: 12,
-        rows: (period) => ikeRows(t, estimate, period),
+        steps: (period) => ikeSteps(t, estimate, period),
       },
     }
   }

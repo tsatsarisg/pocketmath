@@ -20,7 +20,7 @@ const invoice = {
   efkaCategory: '1st' as const,
 }
 
-describe('2026 scenario safeguards', () => {
+describe('2027 scenario safeguards', () => {
   it('requires the applicable business minimum after year three', () => {
     expect(() => calculateSelfEmployed(business)).toThrow(/minimum/)
     expect(() => calculateSelfEmployed({ ...business, yearsInBusiness: 3 })).not.toThrow()
@@ -34,7 +34,7 @@ describe('2026 scenario safeguards', () => {
     expect(result.taxableIncome).toBe(14000)
     expect(result.annualTax).toBe(1700)
     expect(result.annualNet).toBe(3170.76)
-    expect(result.netAfterPrepayment).toBe(2235.76)
+    expect(result.netAfterPrepayment).toBe(2575.76)
   })
   it('uses actual profit when it exceeds the supplied minimum', () => {
     const result = calculateSelfEmployed({
@@ -62,14 +62,14 @@ describe('2026 scenario safeguards', () => {
         yearsInBusiness: 1,
         firstIncomeDeclaration: false,
       }).prepaymentRate,
-    ).toBe(0.55)
+    ).toBe(0.35)
     expect(
       calculateSelfEmployed({
         ...business,
         minimumTaxableIncome: 0,
         firstIncomeDeclaration: true,
       }).prepaymentRate,
-    ).toBe(0.275)
+    ).toBe(0.175)
   })
   it('rejects an ineligible special category', () => {
     expect(() =>
@@ -107,7 +107,7 @@ describe('2026 scenario safeguards', () => {
     expect(actual.annualTax).toBe(assumed.annualTax)
   })
   it('caps the applied credit at gross tax', () => {
-    expect(calculateEmployee({ monthlyGross: 500, children: 2, age: 35 }).taxCredit).toBe(545.77)
+    expect(calculateEmployee({ monthlyGross: 500, children: 2, age: 35 }).taxCredit).toBe(548.24)
     expect(calculateMplokaki({ ...invoice, age: 25, annualGrossInvoiced: 10000 }).taxCredit).toBe(0)
   })
   it('comparison totals reconcile to income and exclude the tax advance', () => {
@@ -129,11 +129,11 @@ describe('2026 scenario safeguards', () => {
     })
     expect(result['self-employed']).toMatchObject({
       annualNet: 32_607.16,
-      cashAfterAdvance: 29_894.67,
+      cashAfterAdvance: 30_881.03,
     })
     expect(result.ike).toMatchObject({
       annualNet: 27_211,
-      cashAfterAdvance: -2111.9,
+      cashAfterAdvance: -1163.7,
     })
   })
 })

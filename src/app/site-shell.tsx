@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import type { Language } from '@/i18n/address'
 import { LanguageProvider } from '@/i18n/language'
+import { ColorScheme } from '@/site/color-scheme'
 import { Footer } from '@/site/footer'
 import { Header } from '@/site/header'
 import { LiveControls } from '@/site/live-controls'
@@ -27,11 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: 'cover',
   colorScheme: 'light dark',
-  // The page colours from globals.css.
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eef2f8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0f17' },
-  ],
+  // No theme colour: it would follow the device. Without one, Safari takes the colour of the page, whatever is chosen.
 }
 
 const isDevelopment = process.env.NODE_ENV === 'development'
@@ -79,7 +76,8 @@ export function SiteShell({
   children: ReactNode
 }) {
   return (
-    <html lang={language}>
+    // A saved light or dark choice is on <html> before React runs.
+    <html lang={language} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
         {/* Without a nonce, this tells UI SDK to add its few styles without <style> tags, which the policy blocks. */}
@@ -88,15 +86,17 @@ export function SiteShell({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(language) }} />
       </head>
       <body>
-        <LanguageProvider language={language}>
-          <LiveControls>
-            <Header />
-            <main id="main-content" tabIndex={-1} className="shell flex-1 pt-8 pb-12 outline-none sm:pt-12 sm:pb-16">
-              {children}
-            </main>
-            <Footer />
-          </LiveControls>
-        </LanguageProvider>
+        <ColorScheme>
+          <LanguageProvider language={language}>
+            <LiveControls>
+              <Header />
+              <main id="main-content" tabIndex={-1} className="shell flex-1 pt-8 pb-12 outline-none sm:pt-12 sm:pb-16">
+                {children}
+              </main>
+              <Footer />
+            </LiveControls>
+          </LanguageProvider>
+        </ColorScheme>
       </body>
     </html>
   )

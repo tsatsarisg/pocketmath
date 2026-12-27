@@ -11,6 +11,6 @@ describe('IKE estimate', () => {
   })
 
   it('uses the chosen business levy', () => {
-    expect(estimateIke({ ...fields, levy: 1000 })?.headOfficeLevy).toBe(1000)
+    expect(estimateIke({ ...fields, levy: 500 })?.headOfficeLevy).toBe(500)
   })
 })

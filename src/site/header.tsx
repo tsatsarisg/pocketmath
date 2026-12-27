@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { localizedPath } from '@/i18n/address'
 import { useLanguage } from '@/i18n/language'
 
+import { AppearanceSelect, LanguageLink } from './display-controls'
+
 const TABS = [
   { path: '/', name: 'calculator', Icon: Calculator },
   { path: '/compare', name: 'compare', Icon: ChartNoAxesColumnIncreasing },
@@ -46,6 +48,10 @@ export function Header() {
               </Link>
             ))}
           </nav>
+          <div className="tools">
+            <LanguageLink />
+            <AppearanceSelect />
+          </div>
         </div>
       </header>
     </>

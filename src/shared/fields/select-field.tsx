@@ -1,14 +1,9 @@
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemIndicator,
-  SelectTrigger,
-  SelectValue,
-} from '@ui-sdk/react/select'
+import { Select, SelectTrigger, SelectValue } from '@ui-sdk/react/select'
 import { clsx } from 'clsx'
-import { Check, ChevronsUpDown } from 'lucide-react'
+import { ChevronsUpDown } from 'lucide-react'
+
+import { SelectOptions } from '@/shared/ui/select-options'
 
 interface SelectFieldProps<Value extends string | number> {
   label: string
@@ -19,7 +14,6 @@ interface SelectFieldProps<Value extends string | number> {
   wide?: boolean
 }
 
-/** A list under its button, or a sheet from the bottom on small touch screens. */
 export function SelectField<Value extends string | number>({
   label,
   value,
@@ -47,16 +41,7 @@ export function SelectField<Value extends string | number>({
           <SelectValue />
           <ChevronsUpDown aria-hidden="true" />
         </SelectTrigger>
-        <SelectContent className="select-list" sideOffset={6} collisionPadding={16}>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value} label={item.label} className="select-option">
-              {item.label}
-              <SelectItemIndicator>
-                <Check aria-hidden="true" />
-              </SelectItemIndicator>
-            </SelectItem>
-          ))}
-        </SelectContent>
+        <SelectOptions items={items} />
       </Select>
       {hint !== undefined && <FieldDescription className="field-hint">{hint}</FieldDescription>}
     </Field>

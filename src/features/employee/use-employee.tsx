@@ -7,7 +7,7 @@ import { createKept, useKeep, useKept } from '@/shared/kept'
 import { numeric } from '@/shared/parse'
 import { SALARY_MONTHS } from '@/tax/constants'
 
-import { employeeRows } from './breakdown'
+import { employeeSteps } from './breakdown'
 import { EMPLOYEE_FIELDS, estimateEmployee } from './employee'
 import { EmployeeDetails } from './inputs'
 
@@ -35,7 +35,7 @@ export function useEmployee(): () => ModeView {
         net: estimate.annualNet,
         labels: { gross: t('results.gross'), taxes: t('results.taxAndContributions') },
         payments: SALARY_MONTHS,
-        rows: (period) => employeeRows(t, estimate, period),
+        steps: (period) => employeeSteps(t, estimate, period),
       },
     }
   }

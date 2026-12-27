@@ -10,6 +10,7 @@ const euros = new Intl.NumberFormat('el-GR', {
 const eurosAndCents = new Intl.NumberFormat('el-GR', { style: 'currency', currency: 'EUR' })
 const typed = new Intl.NumberFormat('el-GR', { useGrouping: false, maximumFractionDigits: 2 })
 const percent = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 1 })
+const wholePercent = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 0 })
 const rate = new Intl.NumberFormat('el-GR', { style: 'percent', maximumFractionDigits: 2 })
 
 export const formatMoney = (amount: number) => euros.format(amount)
@@ -22,5 +23,7 @@ export function formatSummary(typedAmount: string) {
   return amount === null ? typedAmount : formatMoney(amount)
 }
 export const formatPercent = (share: number) => percent.format(share)
+/** A part of a total, such as 64%, where a decimal would only distract. */
+export const formatShare = (share: number) => wholePercent.format(share)
 /** A rate set by law, such as 13,37%, without rounding it. */
 export const formatRate = (value: number) => rate.format(value)

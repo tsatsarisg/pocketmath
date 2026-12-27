@@ -1,5 +1,12 @@
 import { calculateTax, DEFAULT_AGE, type Person } from './calculate-tax'
-import { EMPLOYEE_SS_CEILING_MONTHLY, EMPLOYEE_SS_RATE, EMPLOYER_SS_RATE, SALARY_MONTHS } from './constants'
+import {
+  EMPLOYEE_SS_CEILING_MONTHLY,
+  EMPLOYEE_SS_RATE,
+  EMPLOYEE_SS_RATE_UNTIL_APRIL,
+  EMPLOYER_SS_RATE,
+  SALARIES_UNTIL_APRIL,
+  SALARY_MONTHS,
+} from './constants'
 import { roundMoney } from './money'
 import { taxCredit } from './tax-credit'
 
@@ -12,9 +19,12 @@ export function calculateEmployee({ monthlyGross, children = 0, age = DEFAULT_AG
   const annualGross = roundMoney(monthlyGross * SALARY_MONTHS)
 
   // Both contributions stop at the monthly ceiling.
-  const insuredAnnual = Math.min(monthlyGross, EMPLOYEE_SS_CEILING_MONTHLY) * SALARY_MONTHS
-  const annualEmployeeSS = roundMoney(insuredAnnual * EMPLOYEE_SS_RATE)
-  const employerAnnualSS = roundMoney(insuredAnnual * EMPLOYER_SS_RATE)
+  const insured = Math.min(monthlyGross, EMPLOYEE_SS_CEILING_MONTHLY)
+  const annualEmployeeSS = roundMoney(
+    insured * SALARIES_UNTIL_APRIL * EMPLOYEE_SS_RATE_UNTIL_APRIL +
+      insured * (SALARY_MONTHS - SALARIES_UNTIL_APRIL) * EMPLOYEE_SS_RATE,
+  )
+  const employerAnnualSS = roundMoney(insured * SALARY_MONTHS * EMPLOYER_SS_RATE)
 
   const taxableIncome = roundMoney(annualGross - annualEmployeeSS)
   const { grossTax } = calculateTax(taxableIncome, children, age)

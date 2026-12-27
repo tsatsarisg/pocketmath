@@ -8,14 +8,19 @@ export interface BreakdownRow {
   value: number | string
   /** Shows a plus sign, for amounts that reduce the tax. */
   credit?: boolean
-  /** Red, as costs are. Set it for an amount that is owed but shown without a minus sign, or to keep a cost plain. */
+  /** Red, for money that is owed or missing. An ordinary cost only has its minus sign. */
   negative?: boolean
   strong?: boolean
 }
 
-interface BreakdownProps {
-  /** Rows that do not apply can be `false`. */
+/** Rows that belong together, such as the ones that lead to the tax. Rows that do not apply can be `false`. */
+export interface BreakdownStep {
+  title: string
   rows: readonly (BreakdownRow | false)[]
+}
+
+interface BreakdownProps {
+  rows: BreakdownStep['rows']
   period: Period
   payments: PaymentsPerYear
 }
@@ -25,7 +30,7 @@ export function Breakdown({ rows, period, payments }: BreakdownProps) {
     <dl className="rows">
       {rows
         .filter((row) => row !== false)
-        .map(({ label, sub, value, credit = false, strong = false, negative = Number(value) < 0 }) => (
+        .map(({ label, sub, value, credit = false, strong = false, negative = false }) => (
           <div key={label} data-strong={strong || undefined}>
             <dt>
               {label}

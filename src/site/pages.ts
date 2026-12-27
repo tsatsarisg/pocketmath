@@ -10,26 +10,26 @@ type PagePath = (typeof PAGE_PATHS)[number]
 const PAGES: Record<PagePath, Record<Language, { title: string; description: string }>> = {
   '/': {
     el: {
-      title: 'PocketMath – Υπολογιστής Καθαρού Μισθού 2026',
+      title: 'PocketMath – Υπολογιστής Καθαρού Μισθού 2027',
       description:
-        'Δωρεάν υπολογιστής καθαρού εισοδήματος για Ελλάδα 2026. Σύγκριση μισθωτού, ατομικής, μπλοκακίου, μονοπρόσωπης ΙΚΕ και Ε.Ε.',
+        'Δωρεάν υπολογιστής καθαρού εισοδήματος για Ελλάδα 2027. Σύγκριση μισθωτού, ατομικής, μπλοκακίου, μονοπρόσωπης ΙΚΕ και Ε.Ε.',
     },
     en: {
-      title: 'PocketMath – Net Salary Calculator Greece 2026',
+      title: 'PocketMath – Net Salary Calculator Greece 2027',
       description:
-        'Free take-home income calculator for Greece in 2026, for employees, the self-employed, block invoice workers, single-member IKE owners and E.E. partners.',
+        'Free take-home income calculator for Greece in 2027, for employees, the self-employed, block invoice workers, single-member IKE owners and E.E. partners.',
     },
   },
   '/compare': {
     el: {
-      title: 'Σύγκριση Εισοδήματος 2026 | Ατομική, ΙΚΕ, Ε.Ε., Μισθωτός, Μπλοκάκι',
+      title: 'Σύγκριση Εισοδήματος 2027 | Ατομική, ΙΚΕ, Ε.Ε., Μισθωτός, Μπλοκάκι',
       description:
-        'Σύγκρινε καθαρό εισόδημα για ατομική, μονοπρόσωπη ΙΚΕ, Ε.Ε., μισθωτό και μπλοκάκι με το ίδιο μεικτό μηνιαίο ποσό για το 2026.',
+        'Σύγκρινε καθαρό εισόδημα για ατομική, μονοπρόσωπη ΙΚΕ, Ε.Ε., μισθωτό και μπλοκάκι με το ίδιο μεικτό μηνιαίο ποσό για το 2027.',
     },
     en: {
-      title: 'Compare Take-Home Pay in Greece 2026 | PocketMath',
+      title: 'Compare Take-Home Pay in Greece 2027 | PocketMath',
       description:
-        'See what one offer leaves you in Greece in 2026 as an employee, self-employed, on block invoices, or through a single-member IKE or an E.E.',
+        'See what one offer leaves you in Greece in 2027 as an employee, self-employed, on block invoices, or through a single-member IKE or an E.E.',
     },
   },
   '/privacy': {
@@ -46,8 +46,8 @@ const PAGES: Record<PagePath, Record<Language, { title: string; description: str
 }
 
 const IMAGE_TEXT = {
-  el: 'PocketMath – Υπολογιστής καθαρού εισοδήματος για την Ελλάδα, 2026',
-  en: 'PocketMath – Take-home income calculator for Greece, 2026',
+  el: 'PocketMath – Υπολογιστής καθαρού εισοδήματος για την Ελλάδα, 2027',
+  en: 'PocketMath – Take-home income calculator for Greece, 2027',
 }
 const OPEN_GRAPH_LOCALES = { el: 'el_GR', en: 'en_GB' }
 

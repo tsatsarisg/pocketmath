@@ -46,7 +46,7 @@ export const MplokakiDetails = withForm({
           </form.AppField>
         </div>
         {byCategory ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @md:grid-cols-2">
             <form.AppField name="efka">{(field) => <field.EfkaField />}</form.AppField>
             <form.AppField name="additionalInsurance" validators={numeric('contributions')}>
               {(field) => (

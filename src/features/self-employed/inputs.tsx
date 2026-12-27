@@ -14,7 +14,7 @@ export const SelfEmployedDetails = withForm({
     const years = useSelector(form.store, ({ values }) => values.years)
     return (
       <>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <form.AppField name="expenses" validators={numeric('expenses')}>
             {(field) => (
               <field.NumberField kind="expenses" label={t('inputs.expenses')} hint={t('inputs.expensesHelp')} />

@@ -39,7 +39,7 @@ export const MinimumIncomeField = withFieldGroup({
       return null
     }
     return (
-      <div className="sm:col-span-full">
+      <div className="col-span-full">
         <group.AppField name="minimumIncome" validators={numeric('amount')}>
           {(field) => (
             <field.NumberField kind="amount" label={t('inputs.minimumIncome')} hint={t('inputs.minimumHelp')} />

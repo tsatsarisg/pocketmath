@@ -4,15 +4,17 @@ import type { ReactNode } from 'react'
 interface AnswerProps {
   label: string
   amount: string
+  /** Not in green, because nothing is left. */
+  loss?: boolean
   note?: string | undefined
   /** A control beside the label. */
   action?: ReactNode
 }
 
 /** The number people came for. */
-export function Answer({ label, amount, note, action }: AnswerProps) {
+export function Answer({ label, amount, loss = false, note, action }: AnswerProps) {
   return (
-    <div className="answer">
+    <div className="answer" data-loss={loss || undefined}>
       <div className="answer-top">
         <p>{label}</p>
         {action}

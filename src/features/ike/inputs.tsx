@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 
 import { withForm } from '@/shared/form'
 import { numeric } from '@/shared/parse'
-import { Hint } from '@/shared/ui/hint'
 
 import { IKE_FIELDS } from './ike'
 
@@ -12,7 +11,7 @@ export const IkeDetails = withForm({
     const { t } = useTranslation()
     return (
       <>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <form.AppField name="expenses" validators={numeric('expenses')}>
             {(field) => (
               <field.NumberField kind="expenses" label={t('inputs.expenses')} hint={t('inputs.expensesHelp')} />
@@ -34,7 +33,6 @@ export const IkeDetails = withForm({
           <form.AppField name="levy">{(field) => <field.HeadOfficeLevyField />}</form.AppField>
         </div>
         <form.AppField name="reducedPrepayment">{(field) => <field.ReducedPrepaymentField />}</form.AppField>
-        <Hint>{t('ike.transition')}</Hint>
       </>
     )
   },

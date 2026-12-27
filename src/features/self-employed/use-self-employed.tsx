@@ -7,7 +7,7 @@ import { formatSummary } from '@/shared/format'
 import { createKept, useKeep, useKept } from '@/shared/kept'
 import { numeric } from '@/shared/parse'
 
-import { selfEmployedRows } from './breakdown'
+import { selfEmployedSteps } from './breakdown'
 import { SelfEmployedDetails } from './inputs'
 import { estimateSelfEmployed, isFirstYear, SELF_EMPLOYED_FIELDS } from './self-employed'
 
@@ -51,7 +51,7 @@ export function useSelfEmployed(): () => ModeView {
         net: estimate.annualNet,
         labels: { gross: t('results.revenue'), expenses: t('breakdown.expenses'), taxes: t('results.taxAndEfka') },
         payments: 12,
-        rows: () => selfEmployedRows(t, estimate),
+        steps: () => selfEmployedSteps(t, estimate),
       },
     }
   }

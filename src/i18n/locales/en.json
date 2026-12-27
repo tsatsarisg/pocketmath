@@ -4,9 +4,16 @@
     "calculator": "Calculator",
     "compare": "Compare"
   },
+  "display": {
+    "otherLanguage": "Ελληνικά",
+    "appearance": "Appearance",
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "hero": {
     "headline": "Calculate your take-home income",
-    "subtitle": "Net income calculator for tax year 2026"
+    "subtitle": "Net income calculator for tax year 2027"
   },
   "modes": {
     "employee": "Employee",
@@ -70,8 +77,17 @@
     "ike": "A full year with one office, for a sole member who manages the company and is paid only in dividends.",
     "partnership": "A full year with one office and two partners who live in Greece. You are the general partner, liable without limit for the company’s debts."
   },
-  "disclaimer": "2026 estimates for planning. Check the figures with an accountant before filing or choosing a business structure.",
+  "disclaimer": "A personal project made for learning, with estimates for 2027. EFKA amounts are still those of 2026, and the lower tax advance has been announced but is not law yet. Check the figures with an accountant before filing or choosing a business structure.",
   "breakdown": {
+    "steps": {
+      "income": "Your income",
+      "tax": "Income tax",
+      "net": "What you keep",
+      "settlement": "What is left to settle",
+      "company": "The company",
+      "owner": "From the company to you",
+      "advance": "Advance on next year’s tax"
+    },
     "expenses": "Expenses",
     "efka": "EFKA",
     "taxableIncome": "Taxable income",
@@ -84,6 +100,7 @@
       "grossSalary": "Gross salary",
       "salaries": "x14 salaries",
       "employeeSs": "Employee SS contributions",
+      "employeeSsRates": "{{before}}, and {{after}} from April",
       "employerCost": "Employer cost ({{rate}} SS)"
     },
     "selfEmployed": {
@@ -106,19 +123,20 @@
   },
   "footer": {
     "privacy": "Privacy",
-    "sources": "Assumptions & sources",
-    "otherLanguage": "Ελληνικά"
+    "sources": "Assumptions & sources"
   },
   "compare": {
     "emptyState": "Enter an offer amount to compare take-home income.",
     "offerDetails": "Offer details",
     "headline": "Compare take-home pay from an offer",
-    "subtitle": "The same revenue, five ways to work, for tax year 2026.",
+    "subtitle": "The same revenue, five ways to work, for tax year 2027.",
     "actualPaycheck": "Actual paycheck",
     "effectiveTaxRate": "Effective rate",
     "defaults": "Full-year estimates, before the new tax advance. The IKE has one office, distributes all available profits and pays no management fee.",
     "basis": "The same yearly gross amount, paid as {{salaries}} salaries. Employer contributions are not included.",
-    "resultDetails": "Details",
+    "ofOffer": "What you keep of {{offer}}",
+    "best": "Highest net",
+    "less": "{{amount}} less",
     "selfEmployedExpenses": "Extra business expenses / month",
     "ikeExpenses": "Extra IKE expenses / month",
     "mplokakiBasis": "Uses the selected EFKA category. Shared expenses reduce your take-home, not the tax.",
@@ -145,17 +163,17 @@
     "period": "Period"
   },
   "legal": {
-    "lastUpdated": "Last updated 26 December 2026",
+    "lastUpdated": "Last updated 27 December 2026",
     "privacy": {
       "title": "Privacy Policy",
       "whoWeAre": {
         "heading": "Operator and contact",
-        "text": "PocketMath is an independent project operated from Greece. For privacy questions or to exercise your rights, email tsatsarisgiorgos@gmail.com."
+        "text": "PocketMath is a personal project made for learning, operated from Greece. For privacy questions or to exercise your rights, email tsatsarisgiorgos@gmail.com."
       },
       "whatData": {
         "heading": "Calculator and browser settings",
         "calculations": "The calculator uses the figures you enter in browser memory and sends no calculation inputs or results to the host. PocketMath uses no analytics, advertising trackers, or user accounts.",
-        "preferences": "Your browser remembers your chosen language in local storage to restore it on future visits. It stays on your device until you change it or clear the site data. Light or dark follows your device."
+        "preferences": "If you choose a language, or a light or dark appearance, your browser remembers it in local storage for future visits. It stays on your device until you change it or clear the site data. Otherwise the appearance follows your device."
       },
       "hosting": {
         "heading": "Website hosting",
@@ -200,8 +218,8 @@
   "ike": {
     "levyLabel": "Head office business levy / year",
     "levy0": "Not due",
-    "levy800": "Up to 200.000 residents",
-    "levy1000": "Over 200.000 residents",
+    "levy400": "Up to 200.000 residents",
+    "levy500": "Over 200.000 residents",
     "distribution": "Profit distributed (%)",
     "reducedPrepayment": "Eligible for the reduced tax advance ({{rate}})",
     "reducedHelp": "Available for an eligible new company’s first three tax years. The standard {{rate}} applies to conversions and mergers.",
@@ -221,7 +239,6 @@
     "prepayment": "New corporate tax advance ({{rate}})",
     "companyBalance": "IKE balance after distribution and tax advance",
     "companyBalanceHelp": "Estimate before crediting any previous advance. A negative balance shows the company would need additional liquidity in this scenario.",
-    "transition": "The IKE estimate excludes any extra personal tax that may apply if you continue the same activity from a former sole proprietorship.",
     "efkaHelp": "The special category depends on your insurance history. A new IKE does not restart its five years.",
     "levyHelp": "Due only for offices in Attica, except its Islands Regional Unit and exempt cases.",
     "distributionShort": "Profit distributed",

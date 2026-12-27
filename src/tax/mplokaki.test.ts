@@ -5,7 +5,7 @@ import { calculateMplokaki } from './mplokaki'
 const invoice = (annualGrossInvoiced: number, children = 0, age = 35) =>
   calculateMplokaki({ qualifiesForEmployeeTax: true, annualGrossInvoiced, children, age })
 
-describe('invoice work in tax year 2026', () => {
+describe('invoice work in tax year 2027', () => {
   it('deducts EFKA, applies the tax credit and refunds what was withheld in excess', () => {
     const result = invoice(40_000)
     expect(result).toMatchObject({
@@ -28,7 +28,7 @@ describe('invoice work in tax year 2026', () => {
   })
 
   it('has the family rates and credit, and the youth rates', () => {
-    expect(invoice(40_000, 3)).toMatchObject({ grossTax: 6_136.06, taxCredit: 842.58, annualTax: 5_293.48 })
+    expect(invoice(40_000, 3)).toMatchObject({ grossTax: 4_336.06, taxCredit: 842.58, annualTax: 3_493.48 })
     expect(invoice(40_000, 0, 25).grossTax).toBe(4_936.06)
     expect(invoice(40_000, 0, 28).grossTax).toBe(6_736.06)
   })

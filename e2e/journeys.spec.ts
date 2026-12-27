@@ -5,7 +5,7 @@ test('an employee sees their net salary per paycheck and per year', async ({ pag
   await page.getByLabel('Gross salary / month').fill('2000')
   const results = page.getByRole('region', { name: 'Results' })
   await expect(results.getByText('Net', { exact: true })).toBeVisible()
-  await expect(results.getByText('1.484')).not.toHaveCount(0)
+  await expect(results.getByText('1.490')).not.toHaveCount(0)
   await results.getByRole('radio', { name: 'Annual' }).check()
   await expect(results.getByText('28.000')).not.toHaveCount(0)
   await results.getByText('Tax breakdown').click()
@@ -15,7 +15,7 @@ test('an employee sees their net salary per paycheck and per year', async ({ pag
 test('an amount can be typed the way the results show it', async ({ page }) => {
   await page.goto('./en')
   await page.getByLabel('Gross salary / month').fill('2.000')
-  await expect(page.getByRole('main').getByRole('status')).toHaveText('Net: 1.484 €')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Net: 1.490 €')
 })
 
 test('nothing typed while the scripts load is lost', async ({ page }) => {
@@ -124,7 +124,11 @@ test('an offer is compared across all work types, for the chosen period', async 
   await page.getByRole('radio', { name: 'Annual' }).check()
   await expect(page.getByLabel('Fee before VAT / year')).toHaveValue('48000')
   const annual = page.getByRole('region', { name: 'Net income / year' }).getByRole('listitem')
-  await expect(annual.filter({ hasText: 'Self-Employed' })).toContainText('34.071')
+  const selfEmployed = annual.filter({ hasText: 'Self-Employed' })
+  await expect(selfEmployed).toContainText('34.071')
+  await expect(selfEmployed.getByText('Effective rate')).toBeHidden()
+  await selfEmployed.getByRole('button').click()
+  await expect(selfEmployed.getByText('Effective rate')).toBeVisible()
 })
 
 test('typing replaces what a field starts with', async ({ page }) => {
@@ -187,14 +191,29 @@ test('invoice work gives an answer at once, and says what it assumes', async ({ 
   await expect(results.getByText('Assumes you are taxed as an employee under Article 12(2)(f)')).toBeVisible()
 })
 
-test('the lines under a company result add up to it', async ({ page }) => {
+test('the parts of a company’s revenue add up to it', async ({ page }) => {
   await page.goto('./en')
   await choose(page, 'Work or business type', 'Single-member IKE')
   await page.getByLabel('Revenue before VAT / month').fill('4000')
   const results = page.getByRole('region', { name: 'Results' })
   await results.getByRole('radio', { name: 'Annual' }).check()
-  await expect(results.locator('dl').first().getByRole('definition')).toHaveText(['48.000 €', '-15.442 €', '-1.968 €'])
+  await expect(results.locator('dl').first().getByRole('definition')).toHaveText([
+    '48.000 €',
+    '30.590 €',
+    '15.442 €',
+    '1.968 €',
+  ])
   await expect(results.locator('.answer-amount')).toHaveText('30.590 €')
+})
+
+test('a loss is not shown as a gain', async ({ page }) => {
+  await page.goto('./en')
+  await choose(page, 'Work or business type', 'Self-Employed')
+  await page.getByLabel('Revenue before VAT / month').fill('100')
+  const results = page.getByRole('region', { name: 'Results' })
+  await expect(results.locator('.answer-amount')).toHaveText('-161 €')
+  await expect(results.locator('.answer[data-loss]')).toBeVisible()
+  await expect(results.locator('.split-bar')).toHaveCount(0)
 })
 
 test('the answer is on the first screen of a phone, for every work type', async ({ page, viewport }) => {
@@ -215,7 +234,7 @@ test('the answer is on the first screen of a phone, for every work type', async 
 })
 
 test('the answer stays in view on a wide screen while the details change', async ({ page, viewport }) => {
-  test.skip((viewport?.width ?? 0) < 1024, 'The answer is above the details')
+  test.skip((viewport?.width ?? 0) < 768, 'The answer is above the details')
   await page.goto('./en')
   await choose(page, 'Work or business type', 'Single-member IKE')
   await page.getByLabel('Revenue before VAT / month').fill('4000')
@@ -269,13 +288,25 @@ test('a wrong address stays put when English is saved', async ({ page }) => {
   await expect(page).toHaveURL(/\/pocketmath\/missing$/)
 })
 
+const PAGE_COLOUR = { light: 'rgb(238, 242, 248)', dark: 'rgb(11, 15, 23)' }
+
 test('light and dark follow the device', async ({ page }) => {
   await page.goto('./en')
-  for (const [colorScheme, colour] of [
-    ['dark', 'rgb(11, 15, 23)'],
-    ['light', 'rgb(238, 242, 248)'],
-  ] as const) {
+  for (const colorScheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme })
-    await expect(page.locator('html')).toHaveCSS('background-color', colour)
+    await expect(page.locator('html')).toHaveCSS('background-color', PAGE_COLOUR[colorScheme])
   }
+})
+
+test('a chosen appearance stays, in both languages, until it is automatic again', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('./en')
+  await choose(page, 'Appearance', 'Dark')
+  await expect(page.locator('html')).toHaveCSS('background-color', PAGE_COLOUR.dark)
+  await page.goto('./en/compare')
+  await expect(page.locator('html')).toHaveCSS('background-color', PAGE_COLOUR.dark)
+  await page.getByRole('link', { name: 'Ελληνικά' }).click()
+  await expect(page.getByRole('combobox', { name: 'Εμφάνιση' })).toContainText('Σκούρα')
+  await choose(page, 'Εμφάνιση', 'Αυτόματη')
+  await expect(page.locator('html')).toHaveCSS('background-color', PAGE_COLOUR.light)
 })

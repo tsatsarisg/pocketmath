@@ -1,4 +1,5 @@
 import {
+  FAMILY_EXEMPT_MIN_CHILDREN,
   getBracket2Rate,
   getBracket3Rate,
   STANDARD_BRACKETS,
@@ -20,7 +21,7 @@ export const DEFAULT_AGE = 35
 function buildBrackets(children: number, age: number): TaxBracket[] {
   return STANDARD_BRACKETS.map((bracket, index) => {
     let rate = bracket.rate
-    if (index === 0 && (age <= YOUTH_EXEMPT_MAX_AGE || children >= 4)) {
+    if (index === 0 && (age <= YOUTH_EXEMPT_MAX_AGE || children >= FAMILY_EXEMPT_MIN_CHILDREN)) {
       rate = 0
     }
     if (index === 1) {

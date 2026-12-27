@@ -8,7 +8,7 @@ const fields = { ...SELF_EMPLOYED_FIELDS, monthly: '2000' }
 
 describe('self-employed estimate', () => {
   it('needs only the revenue for a first estimate, with the advance of a first declaration', () => {
-    expect(estimateSelfEmployed(fields)?.prepaymentRate).toBe(0.275)
+    expect(estimateSelfEmployed(fields)?.prepaymentRate).toBe(0.175)
   })
 
   it('waits for the minimum income of an established business', () => {
