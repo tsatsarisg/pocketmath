@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/gen-csp-hashes.ts",
+    "build": "next build && node scripts/gen-csp-hashes.ts && node scripts/gen-licenses.ts",
     "preview": "node scripts/serve.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "oxlint .",

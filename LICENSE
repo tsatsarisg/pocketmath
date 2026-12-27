@@ -10,4 +10,5 @@ Service give to its users, such as viewing and forking a public repository.
 
 Outside contributions are not accepted.
 
-Third-party packages keep their own licenses.
+Third-party packages keep their own licenses. The build collects those of the
+packages in the site in third-party-licenses.txt.

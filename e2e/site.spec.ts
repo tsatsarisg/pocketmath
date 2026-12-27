@@ -45,6 +45,13 @@ test('the sitemap lists every page', async ({ request }) => {
   expect([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)).toEqual(PATHS.map((path) => SITE + path))
 })
 
+test('the licenses of the libraries go with the site', async ({ request }) => {
+  const text = await (await request.get('./third-party-licenses.txt')).text()
+  for (const library of ['next', 'react', '@ui-sdk/core', 'lucide-react', 'tailwindcss']) {
+    expect(text).toMatch(new RegExp(`^${library} \\d`, 'm'))
+  }
+})
+
 test('the icons exist', async ({ page, request }) => {
   await page.goto('./')
   const icons = await page
